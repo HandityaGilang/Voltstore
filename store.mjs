@@ -1,0 +1,61 @@
+import { DatabaseSync } from 'node:sqlite';
+import { randomUUID, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+export function passwordHash(password, salt = randomBytes(16).toString('hex')) { return `${salt}:${scryptSync(password,salt,64).toString('hex')}`; }
+export function verify(password, saved) { const [salt, hash] = saved.split(':'); return timingSafeEqual(Buffer.from(hash,'hex'), scryptSync(password,salt,64)); }
+export function openStore(file) {
+ mkdirSync(dirname(file),{recursive:true}); const sql=new DatabaseSync(file);
+ sql.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;
+ CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, name TEXT NOT NULL, hash TEXT NOT NULL, role TEXT NOT NULL, branch INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS state(id INTEGER PRIMARY KEY CHECK(id=1), json TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY, user_id TEXT NOT NULL, result TEXT NOT NULL);`);
+ if(!sql.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='created_date'))sql.exec("ALTER TABLE users ADD COLUMN created_date TEXT NOT NULL DEFAULT '0000-01-01'");
+ if(!sql.prepare('SELECT id FROM state').get()) sql.prepare('INSERT INTO state VALUES(1,?)').run(JSON.stringify({products:[],sales:[],activities:[]}));
+ const read=()=>JSON.parse(sql.prepare('SELECT json FROM state WHERE id=1').get().json);
+ function transaction(fn) {sql.exec('BEGIN IMMEDIATE');try{const db=read(),result=fn(db);sql.prepare('UPDATE state SET json=? WHERE id=1').run(JSON.stringify(db));sql.exec('COMMIT');return result;}catch(e){sql.exec('ROLLBACK');throw e;}}
+ return {sql,read,transaction};
+}
+export const cable=p=>p.cat==='Kabel'&&p.unit==='meter'&&p.rollLength>0;
+const round=n=>Math.round(n*1000)/1000;
+const number=(n,min=0)=>typeof n==='number'&&Number.isFinite(n)&&n>=min;
+function check(ok,msg){if(!ok)throw Error(msg);}
+function sync(p){if(cable(p))p.stock=round(p.sealedRolls*p.rollLength+p.openedRolls.reduce((a,r)=>a+r.remaining,0));}
+export function mutate(db,user,action,b){
+ const owner=user.role==='owner';let detail='',result={ok:true};
+ if(action==='product'){
+  check(owner,'Hanya owner dapat menambah atau mengedit produk');
+  const old=db.products.find(p=>p.id===b.id);
+  check(typeof b.name==='string'&&b.name.trim()&&typeof b.sku==='string'&&b.sku.trim(),'Nama dan SKU wajib');
+  check(!db.products.some(p=>p.id!==b.id&&p.sku.toLowerCase()===b.sku.toLowerCase()),'SKU sudah dipakai');
+  check([...['Kabel','Lampu','Aksesori','Proteksi','Instalasi','Lainnya'],...(db.categories||[])].includes(b.cat)&&!(db.deletedCategories||[]).includes(b.cat)&&(['pcs','meter','roll','batang','set'].includes(b.unit)||old?.unit==='dus'&&b.unit==='dus'),'Kategori atau satuan tidak valid');
+  check(number(b.price)&&number(b.min)&&number(b.stock),'Angka tidak valid');
+  let nextId=Date.now();while(db.products.some(p=>p.id===nextId))nextId++;
+  const supplier=typeof b.supplier==='string'?b.supplier.trim():(old?.supplier||'');check(supplier.length<=150,'Nama supplier maksimal 150 karakter');
+  const supplierPrice=b.supplierPrice??old?.supplierPrice??0,brand=String(b.brand??old?.brand??'').trim();check(number(supplierPrice)&&brand.length<=80,'Harga supplier atau merek tidak valid');
+  const p={id:old?.id||nextId,supplier,supplierPrice,brand,name:b.name.trim(),sku:b.sku.trim(),cat:b.cat,unit:b.unit,price:b.price,min:b.min,stock:b.stock,rollLength:b.cat==='Kabel'&&b.unit==='meter'?b.rollLength:null,sold:old?.sold||0};
+  if(!cable(p)&&p.unit!=='meter')check(Number.isInteger(p.stock),'Stok awal harus bulat');
+  if(p.cat==='Kabel'&&p.unit==='meter')check(number(p.rollLength,0.001),'Panjang roll tidak valid');
+  if(old)check(old.unit===p.unit&&old.cat===p.cat&&old.rollLength===p.rollLength,'Kategori, satuan, dan panjang roll produk lama tidak boleh diubah; buat SKU baru');
+  if(cable(p)){check(Number.isInteger(b.stock),'Jumlah roll harus bulat');p.sealedRolls=old?.sealedRolls??b.stock;p.openedRolls=old?.openedRolls??[];sync(p);}else if(old)p.stock=old.stock;
+  if(old)Object.assign(old,p);else db.products.push(p);detail=p.name;
+ }else if(['stock','open-roll','add-roll','remove-roll'].includes(action)){
+  const p=db.products.find(p=>p.id===b.id);check(p&&!p.archived&&!p.temporary,'Produk tidak tersedia');
+  if(action==='stock'){check(!cable(p),'Gunakan pengelolaan roll');check(number(b.qty,0.001)&&(p.unit==='meter'||Number.isInteger(b.qty)),'Jumlah tidak valid');check(['in','out'].includes(b.type),'Jenis perubahan tidak valid');const after=round(p.stock+(b.type==='in'?b.qty:-b.qty));check(after>=0,'Stok tidak cukup');detail=`${p.name}: ${p.stock} menjadi ${after} ${p.unit}`;p.stock=after;}
+  else{check(cable(p),'Bukan produk kabel');if(action==='add-roll')p.sealedRolls++;else{check(p.sealedRolls>0,'Roll utuh tidak tersedia');p.sealedRolls--;if(action==='open-roll')p.openedRolls.push({id:randomUUID(),remaining:p.rollLength});}sync(p);detail=p.name;}
+ }else if(action==='sale'){
+  check(Array.isArray(b.items)&&b.items.length>0&&b.items.length<=100,'Keranjang tidak valid');check(['normal','reseller'].includes(b.customerType),'Jenis pelanggan tidak valid');
+  const reseller=b.customerType==='reseller';check(!reseller||(typeof b.customer==='string'&&b.customer.trim()),'Nama pembeli wajib');
+  const selectedBranch=null;
+  const payment=b.payment??'cash';check(['cash','transfer','qris'].includes(payment),'Metode pembayaran tidak valid');
+  const items=b.items.map(x=>{
+   if(x.quick===true){check(typeof x.name==='string'&&x.name.trim()&&x.name.length<=120&&number(x.price,0.01)&&Number.isInteger(x.qty)&&x.qty>0,'Produk cepat: nama, harga, dan jumlah tidak valid');let id=Date.now();while(db.products.some(p=>p.id===id))id++;const p={id,sku:'TMP-'+randomUUID(),name:x.name.trim(),cat:'Lainnya',unit:'pcs',price:x.price,stock:0,min:0,sold:x.qty,supplier:'',brand:'',temporary:true,reviewStatus:'pending',createdBy:user.name,createdAt:new Date().toISOString()};db.products.push(p);return {productId:id,name:p.name,qty:x.qty,unit:'pcs',price:x.price,temporary:true,supplier:''};}
+   const p=db.products.find(p=>p.id===x.id);check(p&&!p.archived&&!p.temporary,'Produk tidak tersedia');check(number(x.qty,0.001),'Jumlah tidak valid');const roll=cable(p)&&x.saleMode==='roll';check(cable(p)||Number.isInteger(x.qty),'Jumlah harus bulat');
+   const price=reseller?x.price:p.price*(roll?p.rollLength:1);check(number(price,reseller?0.01:0),'Harga tidak valid');
+   if(cable(p)){if(roll){check(Number.isInteger(x.qty)&&x.qty<=p.sealedRolls,'Roll utuh tidak cukup');p.sealedRolls-=x.qty;}else{const r=p.openedRolls.find(r=>r.id===x.sourceRollId);check(r&&x.qty<=r.remaining,'Sisa roll tidak cukup atau roll belum dipilih');r.remaining=round(r.remaining-x.qty);p.openedRolls=p.openedRolls.filter(r=>r.remaining>0);}sync(p);}else{check(x.qty<=p.stock,'Stok tidak cukup');p.stock=round(p.stock-x.qty);}
+   p.sold=round(p.sold+x.qty*(roll?p.rollLength:1));return {productId:p.id,name:p.name,supplier:p.supplier||'',qty:x.qty,unit:roll?'roll':p.unit,price,saleMode:roll?'roll':'meter',sourceRollId:x.sourceRollId||null,metersPerRoll:roll?p.rollLength:null};});
+  const now=new Date(),date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(now),time=now.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'});
+  const sale={id:'VS-'+randomUUID(),date,time,branch:selectedBranch,employeeId:user.id,employee:user.name,customerType:reseller?'Harga manual':'Pelanggan Biasa',customer:typeof b.customer==='string'&&b.customer.trim()?b.customer.trim().slice(0,100):'Pelanggan Biasa',payment:({cash:'Cash',transfer:'Transfer',qris:'QRIS'})[payment],items,total:items.reduce((a,x)=>a+x.qty*x.price,0)};db.sales.unshift(sale);detail=sale.id;result=sale;
+ }else throw Error('Aksi tidak dikenal');
+ db.activities.unshift({action,detail,by:user.name,userId:user.id,branch:'-',time:new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})});return result;
+}

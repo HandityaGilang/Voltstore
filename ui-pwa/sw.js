@@ -1,0 +1,5 @@
+const CACHE='voltstore-ui-v6';
+const ASSETS=['./assets/icons/home.svg','./assets/icons/sell.svg','./assets/icons/stock.svg','./assets/icons/attendance.svg','./assets/icons/history.svg','./assets/icons/account.svg','./assets/icons/receipt.svg','./assets/icons/forecast.svg','./assets/icons/return.svg','./assets/icons/cable.svg','./assets/icons/lamp.svg','./assets/icons/accessory.svg','./assets/icons/protection.svg','./assets/icons/installation.svg','./assets/icons/other.svg','./','./index.html','./style.css','./app.js','./icon.svg','./manifest.webmanifest'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('voltstore-ui-')&&k!==CACHE).map(k=>caches.delete(k))))));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('./index.html'):Response.error()))));});

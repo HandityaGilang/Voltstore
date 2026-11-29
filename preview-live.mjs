@@ -1,0 +1,10 @@
+import {mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {openStore,passwordHash} from './store.mjs';
+process.env.DB_PATH=join(mkdtempSync(join(tmpdir(),'voltstore-preview-')),'preview.sqlite');
+process.env.PORT='8788';
+const store=openStore(process.env.DB_PATH);
+for(const role of ['owner','employee'])store.sql.prepare('INSERT INTO users(id,username,name,hash,role,branch) VALUES(?,?,?,?,?,?)').run(role,role==='owner'?'owner':'pegawai',role==='owner'?'Owner Preview':'Pegawai Preview',passwordHash('PreviewVolt2026!'),role,0);
+store.sql.close();
+await import('./server.mjs');

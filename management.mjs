@@ -1,0 +1,56 @@
+import {mutate,cable} from './store.mjs';
+import {randomUUID} from 'node:crypto';
+const check=(v,m)=>{if(!v)throw Error(m);};
+export function manage(db,user,action,b){
+ check(user.role==='owner','Hanya owner dapat melakukan tindakan ini');
+ if(action==='product-delete'){
+  const p=db.products.find(p=>p.id===b.id);check(p&&!p.temporary,'Produk tidak ditemukan');p.archived=true;
+ }else if(action==='category-delete'){
+  check(!db.products.some(p=>!p.archived&&!p.temporary&&p.cat===b.name),'Kategori masih digunakan produk aktif');
+  check(['Kabel','Lampu','Aksesori','Proteksi','Instalasi','Lainnya',...(db.categories||[])].includes(b.name),'Kategori tidak ditemukan');db.deletedCategories??=[];if(!db.deletedCategories.includes(b.name))db.deletedCategories.push(b.name);
+ }else if(action==='product-review'){
+  const p=db.products.find(p=>p.id===b.id&&p.temporary);check(p,'Produk sementara tidak ditemukan');if(p.reviewStatus!=='pending')return {ok:true};
+  check(['approve','reject'].includes(b.decision),'Keputusan tidak valid');
+  if(b.decision==='approve'){check(b.product?.unit==='pcs','Produk cepat menggunakan satuan pcs');const originalId=p.id;mutate(db,user,'product',{...b.product,id:null});const newProduct=db.products.at(-1);check(newProduct.id!==originalId,'Produk tidak valid');db.products.pop();Object.assign(p,newProduct,{id:originalId,sold:p.sold,temporary:false,reviewStatus:'approved',reviewedBy:user.name,reviewedAt:new Date().toISOString()});}
+  else Object.assign(p,{reviewStatus:'rejected',reviewedBy:user.name,reviewedAt:new Date().toISOString()});
+ }else if(action==='category'){
+  const name=String(b.name||'').trim();check(name&&name.length<=60&&name!=='Semua','Nama kategori tidak valid');
+  db.categories??=[];if((db.deletedCategories||[]).includes(name)){db.deletedCategories=db.deletedCategories.filter(c=>c!==name);return {ok:true};}check(!['Kabel','Lampu','Aksesori','Proteksi','Instalasi','Lainnya',...db.categories].some(c=>c.toLowerCase()===name.toLowerCase()),'Kategori sudah ada');db.categories.push(name);
+ }else if(action==='supplier-settle'){
+  const row=(db.damaged||[]).find(r=>r.id===b.id);check(row,'Catatan rusak tidak ditemukan');
+  if(row.settlement)return row;
+  check(['money','goods'].includes(b.type),'Pilih uang atau barang');
+  if(b.type==='money')check(typeof b.amount==='number'&&Number.isFinite(b.amount)&&b.amount>0,'Nominal uang harus lebih dari nol');
+  else{
+   const p=db.products.find(p=>p.id===row.productId);check(p,'Produk tidak ditemukan');
+   if(cable(p)){let remaining=row.qty;while(remaining>0){const length=Math.min(remaining,p.rollLength);p.openedRolls.push({id:'SUP-'+randomUUID(),remaining:length});remaining=Math.round((remaining-length)*1000)/1000;}p.stock=Math.round((p.sealedRolls*p.rollLength+p.openedRolls.reduce((n,r)=>n+r.remaining,0))*1000)/1000;}
+   else p.stock+=row.qty;
+  }
+  row.settlement={type:b.type,amount:b.type==='money'?b.amount:0,qty:b.type==='goods'?row.qty:0,at:new Date().toISOString(),by:user.name};
+ }else throw Error('Tindakan tidak dikenal');
+ db.activities.unshift({action,detail:b.id||b.name,by:user.name,branch:'-',time:new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})});return {ok:true};
+}
+export function parseCsv(text){
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){row.push(cell);cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell='';}else cell+=c;}
+ check(!quoted,'CSV memiliki kutip yang belum ditutup');if(cell||row.length){row.push(cell);rows.push(row);}return rows;
+}
+export function importStock(db,user,b){
+ check(user.role==='owner','Impor stok hanya untuk owner');check(typeof b.csv==='string'&&b.csv.length<90000,'CSV maksimal 90 KB per impor');
+ const [header,...rows]=parseCsv(b.csv.replace(/^\ufeff/,''));check(header&&rows.length&&rows.length<=500,'CSV harus berisi 1–500 baris');
+ const required=['SKU','Nama barang','Kategori','Satuan','Stok total','Harga jual (Rp)','Batas minimum'];check(required.every(k=>header.includes(k)),'Gunakan format Download stok CSV');const seen=new Set();
+ for(const cells of rows){check(cells.length===header.length,'Jumlah kolom CSV tidak sesuai');const r=Object.fromEntries(header.map((h,i)=>[h,cells[i].replace(/^'(?=[\s]*[=+@-]|[\t\r\n])/, '')]));
+  const sku=r.SKU.trim();check(sku&&!seen.has(sku.toLowerCase()),'SKU kosong atau duplikat');seen.add(sku.toLowerCase());
+  const numeric=k=>{check(r[k]!==undefined&&r[k].trim()!==''&&Number.isFinite(Number(r[k]))&&Number(r[k])>=0,'Angka tidak valid: '+k);return Number(r[k]);};
+  const old=db.products.find(p=>p.sku.toLowerCase()===sku.toLowerCase()),stock=numeric('Stok total');
+  const input={id:old?.id,name:r['Nama barang'],sku,cat:r.Kategori,unit:r.Satuan,price:numeric('Harga jual (Rp)'),min:numeric('Batas minimum'),stock,supplier:r.Supplier||'',brand:r.Merek??old?.brand??''};
+  if(input.cat==='Kabel'&&input.unit==='meter'){
+   input.rollLength=numeric('Panjang per roll (m)');input.stock=numeric('Roll utuh');check(Number.isInteger(input.stock),'Jumlah roll harus bulat');
+   const opened=numeric('Sisa meter terbuka'),count=numeric('Roll terbuka');
+   check(Math.abs(stock-(input.stock*input.rollLength+opened))<0.001,'Total meter kabel tidak sesuai');
+   check(old?Math.abs(old.openedRolls.reduce((n,x)=>n+x.remaining,0)-opened)<0.001&&old.openedRolls.length===count:opened===0&&count===0,'Rincian roll terbuka tidak boleh diganti dari CSV ringkas; kelola melalui detail stok');
+  }
+  mutate(db,user,'product',input);const p=db.products.find(p=>p.sku===sku);if(cable(p)){p.sealedRolls=input.stock;p.stock=stock;}else p.stock=stock;
+ }
+ db.activities.unshift({action:'stock-import',detail:rows.length+' baris; stok akhir diganti sesuai CSV',by:user.name,branch:'-',time:new Date().toISOString()});return {ok:true,count:rows.length};
+}

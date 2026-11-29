@@ -1,0 +1,158 @@
+PANDUAN MEMINDAHKAN SERVER VOLTSTORE KE PC WINDOWS LAIN
+
+Tujuan: aplikasi dan database pindah ke PC baru, tetapi alamat pegawai tetap https://app.voltstore.my.id. PWA tidak perlu dipasang ulang selama alamat tetap sama; pengguna mungkin harus login lagi.
+
+PC lama = komputer yang saat ini menjalankan server toko.
+PC baru = komputer yang akan menggantikannya.
+Contoh folder PC baru dalam panduan: C:\VoltStore.
+
+PENTING: Jangan menjalankan dua konektor tunnel yang sama menuju dua salinan database berbeda. Cloudflare dapat mengirim permintaan ke kedua komputer dan data menjadi berbeda. Ini pemindahan server, bukan sinkronisasi atau server cadangan otomatis.
+
+A. SIAPKAN PC BARU SEBELUM WAKTU PINDAH
+
+1. Pasang Node.js versi 24 atau lebih baru dari https://nodejs.org/ . Pilih installer Windows yang sesuai PC Anda. Buka PowerShell baru dan jalankan:
+   node --version
+   npm --version
+
+2. Buat folder C:\VoltStore. Salin file aplikasi dari:
+   D:\Projek\Voltstore
+   pada PC lama ke folder tersebut melalui flashdisk atau media pribadi.
+
+   Salin semua file kode di folder utama (termasuk package.json, server.mjs, store.mjs, operations.mjs, management.mjs, returns.mjs, admin.mjs, backup.mjs, run-server.ps1, dan file .test.mjs), seluruh folder public, serta tools yang berisi cloudflared.exe.
+   Jangan salin folder data, logs, backups, .git, atau konfigurasi/token Cloudflare pada tahap ini. Database akan dipindahkan dengan backup terverifikasi pada langkah berikutnya.
+   Tidak perlu memasang MySQL, XAMPP, atau membeli hosting. SQLite sudah dipakai oleh aplikasi. Proyek saat ini tidak membutuhkan npm install.
+
+3. Jalankan di PC baru:
+   cd C:\VoltStore
+   npm test
+   Semua pengujian harus lulus. Pengujian memakai database terpisah.
+   Jangan jalankan npm run setup untuk pemindahan yang mempertahankan akun lama.
+   Jangan jalankan skrip preview-dummy.mjs sebagai server toko.
+
+B. HENTIKAN PENULISAN DATA DI PC LAMA
+
+4. Tentukan waktu ketika tidak ada transaksi, stok, atau absensi yang sedang diproses. Beri tahu tim bahwa aplikasi sementara tidak tersedia selama pindah.
+
+5. Di PC lama, tekan Win+R, ketik services.msc, lalu Enter. Cari layanan Cloudflared / Cloudflare Tunnel. Cocokkan layanan dengan konektor VoltStore, lalu Stop. Ubah Startup type menjadi Manual supaya tidak otomatis tersambung lagi setelah reboot.
+   Jika tunnel dijalankan lewat terminal, hentikan proses tunnel itu dengan Ctrl+C. Jika melalui Task Scheduler, nonaktifkan task tunnel lama.
+   Jangan hapus tunnel atau DNS di dashboard Cloudflare.
+
+6. Hentikan server VoltStore lama: Ctrl+C pada terminal npm start.
+   Jika sebelumnya memakai Task Scheduler, nonaktifkan task server dan hentikan task tersebut. Script run-server.ps1 dapat memulai Node kembali, jadi hentikan supervisornya juga. Pastikan port 8787 sudah tidak melayani aplikasi sebelum melanjutkan.
+   Periksa melalui browser PC lama: http://127.0.0.1:8787 seharusnya tidak bisa dibuka.
+
+C. BUAT BACKUP FINAL DAN PINDAHKAN DATABASE
+
+7. Di PowerShell PC lama:
+   cd 'D:\Projek\Voltstore'
+   $env:DB_PATH = Join-Path (Get-Location) 'data\voltstore.sqlite'
+   $env:BACKUP_DIR = Join-Path (Get-Location) 'backups'
+   npm run backup
+
+   Tunggu pesan "Backup terverifikasi:" diikuti nama file .sqlite. Gunakan file yang tepat dari pesan tersebut, bukan backup lama.
+   Script membuat snapshot SQLite dan memeriksa integritasnya. Data sumber tidak dihapus.
+   Jangan hanya menyalin voltstore.sqlite dari database yang sedang aktif: perubahan bisa masih berada di file WAL.
+
+8. Salin file backup final tersebut ke PC baru menggunakan media pribadi. Backup berisi akun dan data toko; jangan unggah ke tautan publik.
+
+9. Di PC baru, buat folder C:\VoltStore\data.
+   Letakkan SALINAN backup tadi di folder itu dan ubah nama salinannya menjadi:
+   voltstore.sqlite
+
+   Hasil akhir harus:
+   C:\VoltStore\data\voltstore.sqlite
+
+   Aktifkan View > Show > File name extensions di File Explorer agar tidak menjadi voltstore.sqlite.sqlite.
+   Jangan menambahkan file -wal atau -shm dari komputer lama ke snapshot ini.
+   Jika folder data PC baru sudah berisi database percobaan, hentikan semua proses server PC baru lalu pindahkan SELURUH folder data itu ke folder arsip terpisah. Buat folder data baru yang kosong dan tempatkan snapshot di sana. Jangan menimpa database aktif.
+
+D. JALANKAN DAN PERIKSA SECARA LOKAL
+
+10. Di PowerShell PC baru:
+    cd C:\VoltStore
+    $env:PORT = '8787'
+    $env:DB_PATH = Join-Path (Get-Location) 'data\voltstore.sqlite'
+    npm start
+
+    Biarkan terminal terbuka. Buka http://127.0.0.1:8787 . Login menggunakan akun owner LAMA. Semua akun dibawa oleh database; tidak perlu dibuat ulang.
+
+11. Sebelum membuka akses publik, cocokkan dengan catatan PC lama: produk, stok beberapa barang, nota terakhir, total transaksi, retur, dan absensi. Jangan membuat transaksi percobaan pada data operasional hanya untuk mengetes tombol.
+    Jika data kosong atau akun lama ditolak, hentikan server dan periksa lokasi serta file backup. Jangan menjalankan setup atau mengisi data dari awal untuk menutupi masalah pemindahan.
+
+E. HUBUNGKAN PC BARU KE TUNNEL YANG SAMA
+
+12. Pastikan konektor PC LAMA sudah berhenti dan tidak akan menyala otomatis.
+    Masuk dashboard Cloudflare menggunakan akun pengelola Anda. Buka Networking > Tunnels, atau Zero Trust > Networks > Connectors/Tunnels jika panel Anda menggunakan nama tersebut.
+    Pilih tunnel voltstore-rumah yang sudah ada, bukan membuat alamat aplikasi baru.
+
+13. Cari petunjuk pemasangan connector untuk Windows pada tunnel tersebut. Nama bagian dapat berupa Install connector / Add replica / Configure. Salin perintah instalasi layanan beserta token dari tunnel yang sama.
+    Jika menu berbeda, hentikan di sini dan kirim screenshot tanpa token untuk dibantu.
+
+14. Di PC BARU buka PowerShell sebagai Administrator:
+    cd C:\VoltStore\tools
+
+    Jalankan perintah resmi dari dashboard, memakai .\cloudflared.exe jika program ada di folder ini. Bentuk umumnya:
+    .\cloudflared.exe service install TOKEN_DARI_DASHBOARD
+
+    TOKEN_DARI_DASHBOARD adalah placeholder: gunakan token asli secara lokal. Jangan membagikan token melalui chat atau menyimpannya di file panduan. Jika tools/cloudflared.exe tidak cocok arsitektur PC baru, unduh versi Windows yang sesuai dari dokumentasi resmi Cloudflare.
+    Jika layanan bernama sama sudah ada, jangan langsung menimpanya; periksa apakah dipakai aplikasi lain.
+
+15. Pastikan connector PC BARU berstatus Connected/Healthy dan connector PC lama tidak aktif.
+    Route publik yang sudah ada harus tetap:
+    Hostname: app.voltstore.my.id
+    Service: http://127.0.0.1:8787
+    Path: kosong
+
+    127.0.0.1 di konfigurasi ini menunjuk komputer tempat cloudflared dijalankan. Dengan connector pindah ke PC baru, alamat tersebut mengarah ke server PC baru.
+    Tidak perlu mengganti nameserver DomaiNesia, membeli domain baru, atau membuka port router.
+
+F. UJI DARI HP
+
+16. Matikan Wi-Fi HP, gunakan data seluler, lalu buka https://app.voltstore.my.id atau ikon PWA yang sudah terpasang.
+    Login lagi bila diminta. Periksa stok dan nota terakhir. Ajak satu pegawai memeriksa login dan akses sebelum seluruh tim kembali bekerja.
+    Setelah pemeriksaan cocok, umumkan aplikasi boleh digunakan kembali. Mulai saat itu PC baru menjadi satu-satunya sumber data operasional.
+
+G. STARTUP OTOMATIS DAN BACKUP
+
+17. Untuk awal, npm start boleh tetap berjalan di terminal. Jika terminal ditutup atau PC restart, server perlu dijalankan kembali.
+    Untuk otomatis, buka Task Scheduler > Create Task di PC baru:
+    - Nama: VoltStore Server.
+    - Run whether user is logged on or not. Gunakan akun Windows yang dapat membaca dan menulis C:\VoltStore.
+    - Trigger: At startup.
+    - Program: powershell.exe
+    - Arguments: -NoProfile -WindowStyle Hidden -File "C:\VoltStore\run-server.ps1"
+    - Start in: C:\VoltStore
+    - Jangan hentikan task setelah durasi tertentu.
+    - Jika task sudah berjalan, jangan jalankan instance kedua.
+    Simpan dengan kredensial Windows hanya pada dialog Windows.
+
+    Sebelum menjalankan task, hentikan npm start manual dengan Ctrl+C agar port tidak bentrok. Run task, cek http://127.0.0.1:8787/health dan akses dari HP.
+    Layanan Cloudflared di Services harus Automatic dan Running.
+
+18. Jadwalkan backup harian di Task Scheduler setelah toko tutup:
+    - Program: path node.exe, biasanya C:\Program Files\nodejs\node.exe; periksa dengan (Get-Command node).Source.
+    - Arguments: "C:\VoltStore\backup.mjs"
+    - Start in: C:\VoltStore
+    - Pilih akun Windows yang dapat membaca database dan menulis folder backups.
+    Backup default tersimpan di C:\VoltStore\backups. Pastikan akun task tidak memiliki DB_PATH/BACKUP_DIR yang menunjuk database lain.
+    Salin backup ke media lain secara berkala. Backup pada disk yang sama tidak cukup untuk menghadapi disk rusak. Hasil backup dan log perlu diperiksa agar disk tidak penuh.
+
+19. Matikan Sleep selama jam layanan; monitor boleh mati. Laptop jangan disetel sleep saat tutup layar jika digunakan sebagai server.
+    Uji reboot PC baru, lalu uji PWA dari data seluler tanpa membuka PowerShell manual. Baru anggap startup otomatis selesai jika pengujian ini berhasil.
+
+H. JIKA ADA MASALAH
+
+- 502: connector bisa terhubung, tetapi aplikasi lokal/port 8787 belum tersedia; coba alamat lokal di PC baru.
+- Tunnel Down / koneksi gagal: cek service Cloudflared dan internet PC baru.
+- EADDRINUSE: port 8787 sudah dipakai; periksa server manual dan task, jangan menjalankan dua server.
+- Data kosong: hentikan server, periksa DB_PATH dan lokasi snapshot. Jangan timpa data asli.
+- Login ulang setelah pindah: wajar, sesi disimpan di memori server, tetapi akun tetap ada di SQLite.
+
+Rollback: jika belum ada penulisan baru pada PC baru, hentikan tunnel/server baru, lalu nyalakan kembali server dan tunnel PC lama. Jika SUDAH ada transaksi/absensi/perubahan baru di PC baru, jangan langsung kembali ke database PC lama karena data itu akan tertinggal. Hentikan penulisan dan pindahkan snapshot terbaru dari PC baru menggunakan prosedur backup/restore yang sama. Jangan menggabungkan dua file SQLite secara manual.
+
+Simpan PC lama dan backup sebagai arsip sampai pemindahan dipastikan berhasil. Jangan hidupkan kembali connector lama saat PC baru melayani transaksi.
+
+Sumber resmi Cloudflare (diperiksa 29 November 2026):
+https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/
+
+Panduan ini belum memindahkan server atau menjadwalkan task secara otomatis. Jalankan langkah-langkah pada PC tujuan Anda.
