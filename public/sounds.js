@@ -32,9 +32,33 @@ const notificationSound=(()=>{
  };
  document.addEventListener('pointerdown',unlock,{passive:true});
  document.addEventListener('keydown',unlock,{passive:true});
- return {play,isEnabled:()=>enabled,toggle(){enabled=!enabled;try{localStorage.setItem('voltstore.sound',enabled?'on':'off');}catch{}if(enabled){unlock();play();}return enabled;}};
+ return {play,isEnabled:()=>enabled,toggle(){enabled=!enabled;try{localStorage.setItem('voltstore.sound',enabled?'on':'off');}catch{}if(enabled)unlock();return enabled;}};
 })();
 function notificationSoundButton(){return `<button id="soundToggle" type="button" aria-label="Suara notifikasi" aria-pressed="${notificationSound.isEnabled()}" onclick="toggleNotificationSound()">Suara: ${notificationSound.isEnabled()?'aktif':'mati'}</button>`;}
 function toggleNotificationSound(){notificationSound.toggle();const button=document.getElementById('soundToggle');if(button){button.setAttribute('aria-pressed',String(notificationSound.isEnabled()));button.textContent='Suara: '+(notificationSound.isEnabled()?'aktif':'mati');}}
-const silentToast=toast;
-toast=function(message){silentToast(message);notificationSound.play();};
+
+// Only new pending items in the owner's Pemberitahuan menu trigger sound.
+function createReviewTracker(){
+ let userId=null,seen=new Set();
+ return state=>{
+  const pending=state.user.role==='owner'?(state.db.reviewProducts||[]).filter(p=>p.reviewStatus==='pending'):[];
+  if(userId!==state.user.id){userId=state.user.id;seen=new Set(pending.map(p=>p.id));return [];}
+  const fresh=pending.filter(p=>!seen.has(p.id));pending.forEach(p=>seen.add(p.id));return fresh;
+ };
+}
+const trackReviewNotifications=createReviewTracker();
+function receiveReviewNotifications(state){
+ const fresh=trackReviewNotifications(state);
+ if(fresh.length){toast(fresh.length+' produk baru menunggu persetujuan di Pemberitahuan');notificationSound.play();}
+}
+let checkingNotifications=false;
+setInterval(async()=>{
+ if(checkingNotifications||document.hidden||!signedIn||signedIn.role!=='owner'||busy)return;
+ checkingNotifications=true;
+ try{
+  const state=await api('state');
+  if(state.user.id!==signedIn?.id)return;
+  receiveReviewNotifications(state);db.reviewProducts=state.db.reviewProducts||[];
+  renderNav();
+ }catch{}finally{checkingNotifications=false;}
+},30000);

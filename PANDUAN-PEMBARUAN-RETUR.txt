@@ -2,7 +2,7 @@ PEMBARUAN VOLTSTORE — RETUR, KREDIT SUPPLIER, NOTA, DASHBOARD
 30 November 2026
 
 CARA MEMASANG DI KOMPUTER SERVER BARU
-1. Pindahkan pembaruan-retur-dashboard.zip ke komputer server.
+1. Pindahkan pembaruan-voltstore.zip ke komputer server.
 2. Buka PowerShell di folder D:\Server Toko\Voltstore, lalu jalankan:
    npm.cmd run backup
    Pastikan perintah berhasil dan file cadangan tercipta sebelum melanjutkan.
@@ -48,18 +48,22 @@ TINDAK LANJUT SUPPLIER (OWNER)
 
 HAPUS NOTA
 - Owner membuka nota > Hapus nota > baca peringatan > centang persetujuan.
-- Penghapusan berarti ARSIP dari daftar aktif. Bukan pembatalan transaksi.
-- Stok, omzet, dan laporan retur tidak berubah karena pengarsipan.
-- Centang Tampilkan nota diarsipkan untuk membukanya lagi. Nota asal tetap
-  tersedia pada laporan supplier. CSV penjualan tetap menyertakan nota arsip.
+- Nota dihapus dari perhitungan omzet, penjualan bersih, jumlah transaksi,
+  forecast, dan CSV penjualan. Dampaknya pada periode tanggal transaksi asal.
+- Nilai retur dari nota tersebut juga dikeluarkan untuk mencegah potongan ganda.
+- Nota barang pengganti tetap dihitung kecuali dihapus secara terpisah.
+- Stok fisik dan laporan barang supplier tidak berubah otomatis.
+- Nota dan bukti retur tetap disimpan. Centang Tampilkan nota dihapus untuk melihat.
+- Nota yang dihapus tidak dapat dipakai untuk membuat retur baru.
+- Berlaku juga untuk nota yang sebelumnya diarsipkan.
 
 DASHBOARD
 - Klik kotak untuk memilih grafik. Tombol ? menjelaskan fungsi dan rumusnya.
 - Periode 7 / 14 / 30 / 90 / 365 hari mencakup hari ini, menggunakan WIB.
-- Penjualan kotor: semua nota, termasuk nota pengganti dan nota arsip.
+- Penjualan kotor: nota aktif, termasuk nota pengganti yang belum dihapus.
 - Nilai retur: jumlah retur dikali harga pada nota asal, menurut tanggal retur.
 - Penjualan bersih: penjualan kotor dikurangi nilai retur. Bukan laba/saldo kas.
-- Jumlah transaksi: jumlah nota, termasuk nota barang pengganti dan nota arsip.
+- Jumlah transaksi: jumlah nota aktif, termasuk nota barang pengganti yang belum dihapus.
 - Retur ke supplier: jumlah baris laporan yang dibuat, bukan unit/belum selesai.
 - Potongan supplier: total kredit yang disetujui dalam periode, bukan sisa kredit.
 - Jumlah produk dan stok menipis: kotak menunjukkan kondisi saat ini; grafik
@@ -75,5 +79,5 @@ Perubahan aturan berlaku untuk retur baru. Cocokkan stok fisik dahulu bila
 ada retur lama yang perlu dipisahkan; ini menghindari pengurangan stok ganda.
 
 VALIDASI
-21 pengujian backend/kalkulasi lulus, ditambah pengujian browser untuk pilihan
+25 pengujian backend/kalkulasi lulus, ditambah pengujian browser untuk pilihan
 periode/grafik, penjelasan, kredit parsial, dan arsip nota yang terhubung ke retur.

@@ -19,16 +19,17 @@ test('Kredit supplier tidak menjadi kas/stok; pemakaian parsial, batas, akses da
  assert.equal(s.read().damaged[0].settlement.uses.reduce((n,u)=>n+u.amount,0),25000);
  assert.equal(s.read().products[0].stock,7);assert.equal(s.read().sales.length,1);
  }finally{s.sql.close();}});
-test('Arsip nota owner memerlukan konfirmasi, tetap dihitung dan bisa dilacak retur',()=>{const {s,sale}=fixture();try{
+test('Hapus nota mengurangi laporan tanpa pengurangan retur ganda dan riwayat tetap ada',()=>{const {s,sale}=fixture();try{
  assert.throws(()=>s.transaction(db=>manage(db,employee,'sale-archive',{id:sale.id,confirmed:true})),/owner/);
  assert.throws(()=>s.transaction(db=>manage(db,owner,'sale-archive',{id:sale.id})),/Konfirmasi/);
+ s.transaction(db=>returnSale(db,employee,{saleId:sale.id,type:'refund',reason:'Rusak',items:[{index:0,qty:1,condition:'damaged'}]}));
  for(let i=0;i<2;i++)s.transaction(db=>manage(db,owner,'sale-archive',{id:sale.id,confirmed:true}));
  assert.equal(s.read().activities.filter(a=>a.action==='sale-archive').length,1);assert.equal(s.read().products[0].stock,7);
- s.transaction(db=>returnSale(db,employee,{saleId:sale.id,type:'refund',reason:'Rusak',items:[{index:0,qty:1,condition:'damaged'}]}));
- const row=VoltMetrics.series(s.read(),sale.date,7).at(-1);assert.equal(row.gross,60000);assert.equal(row.credit,20000);assert.equal(row.net,40000);assert.equal(row.transactions,1);assert.ok(s.read().sales[0].archivedAt);assert.equal(s.read().damaged[0].saleId,sale.id);
+ assert.throws(()=>s.transaction(db=>returnSale(db,employee,{saleId:sale.id,type:'refund',reason:'Rusak',items:[{index:0,qty:1,condition:'damaged'}]})),/dihapus/);
+ const row=VoltMetrics.series(s.read(),sale.date,7).at(-1);assert.equal(row.gross,0);assert.equal(row.credit,0);assert.equal(row.net,0);assert.equal(row.transactions,0);assert.ok(s.read().sales[0].archivedAt);assert.equal(s.read().damaged[0].saleId,sale.id);
  }finally{s.sql.close();}});
 test('Grafik lintas bulan, retur minggu berikutnya, nilai negatif, tanggal WIB dan stok tidak direkayasa',()=>{
- const db={products:[{stock:1,min:2}],sales:[{date:'2026-10-25',total:100},{date:'2026-11-01',total:20,archivedAt:'yes'}],returns:[{date:'2026-11-01',credit:100}],damaged:[{date:'2026-11-01',settlement:{type:'credit',amount:30,at:'2026-10-31T18:00:00Z',uses:[{amount:10}]}}],inventorySnapshots:[{date:'2026-10-31',products:2,low:0}]};
+ const db={products:[{stock:1,min:2}],sales:[{date:'2026-10-25',total:100},{date:'2026-11-01',total:20}],returns:[{date:'2026-11-01',credit:100}],damaged:[{date:'2026-11-01',settlement:{type:'credit',amount:30,at:'2026-10-31T18:00:00Z',uses:[{amount:10}]}}],inventorySnapshots:[{date:'2026-10-31',products:2,low:0}]};
  const rows=VoltMetrics.series(db,'2026-11-01',7);assert.equal(rows.length,7);assert.equal(rows[0].date,'2026-10-26');assert.equal(rows[0].products,null);assert.equal(rows.at(-2).products,2);assert.equal(rows.at(-1).products,1);assert.equal(rows.at(-1).low,1);assert.equal(rows.at(-1).net,-80);assert.equal(rows.at(-1).supplierCredit,30);assert.equal(rows.reduce((n,r)=>n+r.gross,0),20);
  assert.equal(VoltMetrics.series(db,'2026-11-01',14).reduce((n,r)=>n+r.gross,0),120);
  recordInventorySnapshot(db,'2026-11-01');recordInventorySnapshot(db,'2026-11-01');assert.equal(db.inventorySnapshots.length,2);
@@ -53,8 +54,8 @@ test('Nomor sederhana tetap unik setelah arsip, rollback, dan pembukaan ulang da
   assert.throws(()=>s.transaction(db=>{sell(db);throw Error('Rollback');}),/Rollback/);
   s.sql.close();s=openStore(file);const second=s.transaction(sell);assert.equal(second.id,'VS-000002');
   const other=openStore(file);try{assert.equal(other.transaction(sell).id,'VS-000003');}finally{other.sql.close();}
-  const ret=s.transaction(db=>returnSale(db,employee,{saleId:first.id,type:'exchange',reason:'Tukar',items:[{index:0,qty:1,condition:'damaged'}],replacement:{customerType:'normal',items:[{id,qty:1}]}}));
-  assert.equal(ret.id,'RET-000001');assert.equal(ret.replacementSaleId,'VS-000004');assert.equal(ret.saleId,first.id);
+  const ret=s.transaction(db=>returnSale(db,employee,{saleId:second.id,type:'exchange',reason:'Tukar',items:[{index:0,qty:1,condition:'damaged'}],replacement:{customerType:'normal',items:[{id,qty:1}]}}));
+  assert.equal(ret.id,'RET-000001');assert.equal(ret.replacementSaleId,'VS-000004');assert.equal(ret.saleId,second.id);
   assert.equal(new Set(s.read().sales.map(s=>s.id)).size,4);
   s.transaction(db=>{db.documentSequences.VS=1;});assert.equal(s.transaction(sell).id,'VS-000005');
  }finally{s.sql.close();rmSync(folder,{recursive:true,force:true});}
@@ -63,15 +64,27 @@ test('Nomor lama tidak diubah dan nomor besar tidak terpotong',async()=>{
  const {nextDocumentId}=await import('./store.mjs');const db={sales:[{id:'VS-1234567'},{id:'VS-uuid-lama'}]};
  assert.equal(nextDocumentId(db,'VS'),'VS-1234568');assert.equal(db.sales[1].id,'VS-uuid-lama');
 });
-test('Suara menunggu interaksi, dapat dibisukan, dan kegagalan audio tidak merusak notifikasi',async()=>{
+
+test('Suara hanya pemberitahuan baru; simpan, tombol, pemuatan ulang data dan toggle tetap senyap',async()=>{
  const {readFileSync}=await import('node:fs');const {runInNewContext}=await import('node:vm');
- const listeners={},storage=new Map();let played=0,toasts=0;
+ const listeners={},storage=new Map();let played=0,toasts=0,clock=0;
  class FakeAudio {state='running';destination={};decodeAudioData(){return Promise.resolve({});}createGain(){return {gain:{},connect(){},disconnect(){}}}createBufferSource(){return {connect(){},disconnect(){},start(){played++}}}}
- const context={window:{AudioContext:FakeAudio},document:{hidden:false,addEventListener:(event,fn)=>listeners[event]=fn,getElementById:()=>null},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},fetch:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)}),toast:()=>toasts++,Date};
+ const context={window:{AudioContext:FakeAudio},document:{hidden:false,addEventListener:(event,fn)=>listeners[event]=fn,getElementById:()=>null},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},fetch:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)}),toast:()=>toasts++,Date:{now:()=>clock},setInterval:()=>0};
  runInNewContext(readFileSync(new URL('./public/sounds.js',import.meta.url),'utf8'),context);
- context.toast('Belum disentuh');assert.equal(played,0);listeners.pointerdown();context.toast('Tersimpan');
- await new Promise(resolve=>setImmediate(resolve));assert.equal(played,1);
- context.toggleNotificationSound();context.toast('Bisu');assert.equal(played,1);assert.equal(storage.get('voltstore.sound'),'off');assert.equal(toasts,3);
+ const state=(ids,role='owner')=>({user:{id:role,role},db:{reviewProducts:ids.map(id=>({id,reviewStatus:'pending'}))}});
+ context.receiveReviewNotifications(state([1]));listeners.pointerdown();context.toast('Penjualan tersimpan');
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(played,0);
+ context.receiveReviewNotifications(state([1,2]));await new Promise(resolve=>setImmediate(resolve));assert.equal(played,1);
+ clock+=2000;context.receiveReviewNotifications(state([1,2]));assert.equal(played,1);
+ context.toggleNotificationSound();context.receiveReviewNotifications(state([1,2,3]));assert.equal(played,1);assert.equal(storage.get('voltstore.sound'),'off');
+ context.toggleNotificationSound();assert.equal(played,1);context.toast('Tombol simpan');assert.equal(played,1);
+ context.receiveReviewNotifications(state([1,2,3,4]));await new Promise(resolve=>setImmediate(resolve));assert.equal(played,2);
+ clock+=2000;context.receiveReviewNotifications(state([5],'employee'));assert.equal(played,2);
  context.window.AudioContext=class{constructor(){throw Error('No audio')}};
- const blocked={...context,localStorage:{getItem:()=>null,setItem(){}},toast:()=>toasts++};runInNewContext(readFileSync(new URL('./public/sounds.js',import.meta.url),'utf8'),blocked);assert.doesNotThrow(()=>{listeners.pointerdown();blocked.toast('Tetap tampil');});
+ const blocked={...context,localStorage:{getItem:()=>null,setItem(){}},toast:()=>toasts++};runInNewContext(readFileSync(new URL('./public/sounds.js',import.meta.url),'utf8'),blocked);assert.doesNotThrow(()=>{listeners.pointerdown();blocked.receiveReviewNotifications(state([]));blocked.receiveReviewNotifications(state([1]));});
+});
+test('Hapus nota lintas periode mengecualikan retur terkait, bukan nota pengganti atau catatan supplier',()=>{
+ const db={products:[],sales:[{id:'A',date:'2026-11-01',total:100,archivedAt:'yes'},{id:'B',date:'2026-11-08',total:120,returnFrom:'A'}],returns:[{saleId:'A',date:'2026-11-08',credit:100}],damaged:[{saleId:'A',date:'2026-11-08'}]};
+ const rows=VoltMetrics.series(db,'2026-11-08',14);assert.equal(rows.reduce((n,r)=>n+r.net,0),120);assert.equal(rows.at(-1).credit,0);assert.equal(rows.at(-1).supplierReturns,1);
+ db.sales[1].archivedAt='yes';assert.equal(VoltMetrics.series(db,'2026-11-08',14).reduce((n,r)=>n+r.net,0),0);
 });

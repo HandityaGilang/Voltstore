@@ -5,7 +5,7 @@ export function manage(db,user,action,b){
  check(user.role==='owner','Hanya owner dapat melakukan tindakan ini');
  if(action==='sale-archive'){
   const sale=db.sales.find(s=>s.id===b.id);check(sale,'Nota tidak ditemukan');
-  check(b.confirmed===true,'Konfirmasi pengarsipan nota diperlukan');
+  check(b.confirmed===true,'Konfirmasi penghapusan nota dari laporan diperlukan');
   if(sale.archivedAt)return {ok:true};
   sale.archivedAt=new Date().toISOString();sale.archivedBy=user.name;
  }else if(action==='supplier-credit-use'){

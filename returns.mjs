@@ -4,7 +4,7 @@ import {dayKey} from './operations.mjs';
 const check=(ok,msg)=>{if(!ok)throw Error(msg);};
 const round=n=>Math.round(n*1000)/1000;
 export function returnSale(db,user,b){
- const sale=db.sales.find(s=>s.id===b.saleId);check(sale,'Nota tidak ditemukan');
+ const sale=db.sales.find(s=>s.id===b.saleId);check(sale,'Nota tidak ditemukan');check(!sale.archivedAt,'Nota sudah dihapus dari perhitungan; retur baru tidak dapat dibuat');
  check(['refund','exchange'].includes(b.type),'Jenis retur tidak valid');
  check(typeof b.reason==='string'&&b.reason.trim().length>0&&b.reason.length<=500,'Alasan retur wajib, maksimal 500 karakter');
  check(Array.isArray(b.items)&&b.items.length>0&&b.items.length<=sale.items.length,'Pilih barang retur');

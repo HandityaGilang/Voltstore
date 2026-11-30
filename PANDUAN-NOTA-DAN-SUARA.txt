@@ -11,13 +11,17 @@ Folder utama: D:\Projek\Voltstore
 
 2. Riwayat aktivitas memakai bahasa sederhana, contohnya Penjualan dicatat,
    Produk baru ditambahkan, Stok ditambah, Absen masuk, Izin dicatat,
-   Potongan supplier digunakan, dan Nota diarsipkan.
+   Potongan supplier digunakan, dan Nota dihapus dari perhitungan.
    Nama pengguna tetap tampil. Toko absensi memakai nama toko, bukan angka.
 
 3. Suara memakai file asli volt-notification-marimba.wav, tersimpan di:
    public\assets\sounds\volt-notification-marimba.wav
-   Bunyi mengikuti notifikasi singkat aplikasi, termasuk penyimpanan penjualan,
-   stok, absensi, akun, dan retur; juga peringatan yang tampil sebagai notifikasi.
+   Bunyi hanya untuk item baru di menu Pemberitahuan owner (produk sementara
+   menunggu persetujuan). Tombol, simpan transaksi, perubahan stok, pesan sukses,
+   peringatan umum, dan tombol aktif/mati suara tidak membunyikan suara.
+   Sistem memeriksa setiap 30 detik selama aplikasi owner terbuka/terlihat.
+   Pemberitahuan yang sama tidak berbunyi berulang selama sesi. Saat masuk pertama,
+   daftar yang sudah ada dianggap sebagai daftar awal dan tidak dibunyikan.
    Tombol Suara: aktif/mati ada di bagian atas, dekat Keluar.
    Pilihan disimpan pada browser/perangkat tersebut.
    Suara membutuhkan interaksi pertama (klik/sentuh/tombol keyboard), mengikuti
@@ -39,6 +43,16 @@ ke folder aplikasi server. Gabungkan folder public, jangan menghapus folder lama
 Jalankan npm.cmd start lagi. Folder data dan backups harus dipertahankan.
 
 VALIDASI
-24 pengujian lulus, mencakup nomor unik, restart, arsip, rollback, referensi retur,
+25 pengujian lulus, mencakup nomor unik, restart, arsip, rollback, referensi retur,
 pengiriman ulang penjualan, aset audio HTTP, kontrol bisu, dan kegagalan audio.
 SHA256 aset cocok dengan WAV asli pengguna.
+
+KOREKSI HAPUS NOTA DAN TAMPILAN PEGAWAI
+Hapus nota mengecualikan nilai nota dari omzet, penjualan bersih, jumlah transaksi,
+forecast, dan CSV penjualan pada tanggal transaksi asal. Retur yang terkait juga
+dikecualikan dari nilai retur keuangan agar tidak terjadi pengurangan ganda.
+Nota pengganti tetap dihitung selama nota pengganti tersebut belum dihapus.
+Stok fisik dan laporan barang ke supplier tidak berubah otomatis. Nota dan bukti
+retur tetap tersimpan untuk penelusuran. Nota yang dihapus tidak bisa diretur lagi.
+Aturan ini juga berlaku untuk nota yang sebelumnya ditandai diarsipkan.
+Bagian atas beranda pegawai kini hanya menampilkan nama dalam header kecil.
