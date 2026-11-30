@@ -3,7 +3,23 @@ import {randomUUID} from 'node:crypto';
 const check=(v,m)=>{if(!v)throw Error(m);};
 export function manage(db,user,action,b){
  check(user.role==='owner','Hanya owner dapat melakukan tindakan ini');
- if(action==='product-delete'){
+ if(action==='sale-archive'){
+  const sale=db.sales.find(s=>s.id===b.id);check(sale,'Nota tidak ditemukan');
+  check(b.confirmed===true,'Konfirmasi pengarsipan nota diperlukan');
+  if(sale.archivedAt)return {ok:true};
+  sale.archivedAt=new Date().toISOString();sale.archivedBy=user.name;
+ }else if(action==='supplier-credit-use'){
+  const row=(db.damaged||[]).find(r=>r.id===b.id),settlement=row?.settlement;
+  check(settlement?.type==='credit','Kredit supplier tidak ditemukan');
+  check(typeof b.requestId==='string'&&/^[a-zA-Z0-9-]{16,80}$/.test(b.requestId),'ID penggunaan wajib');
+  settlement.uses??=[];
+  if(settlement.uses.some(u=>u.id===b.requestId))return {ok:true};
+  const used=settlement.uses.reduce((n,u)=>n+u.amount,0);
+  check(typeof b.amount==='number'&&Number.isFinite(b.amount)&&b.amount>0&&Math.abs(Math.round(b.amount*100)-b.amount*100)<1e-7&&b.amount<=Math.round((settlement.amount-used)*100)/100,'Nominal melebihi sisa kredit atau tidak valid');
+  check(typeof b.reference==='string'&&b.reference.trim()&&b.reference.length<=150,'Nomor nota pembelian supplier wajib, maksimal 150 karakter');
+  settlement.uses.push({id:b.requestId,amount:b.amount,reference:b.reference.trim(),at:new Date().toISOString(),by:user.name});
+ }else if(action==='product-delete'){
+
   const p=db.products.find(p=>p.id===b.id);check(p&&!p.temporary,'Produk tidak ditemukan');p.archived=true;
  }else if(action==='category-delete'){
   check(!db.products.some(p=>!p.archived&&!p.temporary&&p.cat===b.name),'Kategori masih digunakan produk aktif');
@@ -19,16 +35,19 @@ export function manage(db,user,action,b){
  }else if(action==='supplier-settle'){
   const row=(db.damaged||[]).find(r=>r.id===b.id);check(row,'Catatan rusak tidak ditemukan');
   if(row.settlement)return row;
-  check(['money','goods'].includes(b.type),'Pilih uang atau barang');
-  if(b.type==='money')check(typeof b.amount==='number'&&Number.isFinite(b.amount)&&b.amount>0,'Nominal uang harus lebih dari nol');
+  check(['credit','goods'].includes(b.type),'Pilih potongan pembelian atau barang');
+  if(b.type==='credit')check(typeof b.amount==='number'&&Number.isFinite(b.amount)&&b.amount>0&&Math.abs(Math.round(b.amount*100)-b.amount*100)<1e-7,'Nominal potongan harus lebih dari nol, maksimal 2 desimal');
   else{
    const p=db.products.find(p=>p.id===row.productId);check(p,'Produk tidak ditemukan');
    if(cable(p)){let remaining=row.qty;while(remaining>0){const length=Math.min(remaining,p.rollLength);p.openedRolls.push({id:'SUP-'+randomUUID(),remaining:length});remaining=Math.round((remaining-length)*1000)/1000;}p.stock=Math.round((p.sealedRolls*p.rollLength+p.openedRolls.reduce((n,r)=>n+r.remaining,0))*1000)/1000;}
    else p.stock+=row.qty;
   }
-  row.settlement={type:b.type,amount:b.type==='money'?b.amount:0,qty:b.type==='goods'?row.qty:0,at:new Date().toISOString(),by:user.name};
+  row.settlement={type:b.type,amount:b.type==='credit'?b.amount:0,qty:b.type==='goods'?row.qty:0,at:new Date().toISOString(),by:user.name};
  }else throw Error('Tindakan tidak dikenal');
- db.activities.unshift({action,detail:b.id||b.name,by:user.name,branch:'-',time:new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})});return {ok:true};
+ const item=db.products.find(p=>p.id===b.id),supplierRow=(db.damaged||[]).find(r=>r.id===b.id);
+ const detail=supplierRow?`${supplierRow.name} · ${supplierRow.supplier||'Supplier belum diisi'} · Nota ${supplierRow.saleId}`:item?item.name:b.name||b.id;
+ const label=action==='product-review'?(b.decision==='approve'?'Produk sementara disetujui':'Produk sementara ditolak'):action==='supplier-settle'?(b.type==='goods'?'Barang pengganti supplier diterima':'Potongan supplier dicatat'):undefined;
+ db.activities.unshift({action,label,detail,by:user.name,branch:'-',time:new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})});return {ok:true};
 }
 export function parseCsv(text){
  const rows=[];let row=[],cell='',quoted=false;

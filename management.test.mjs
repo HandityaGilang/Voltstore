@@ -43,15 +43,15 @@ test('CSV kabel mempertahankan gulungan terbuka dan pengurangan roll tidak negat
   assert.throws(()=>s.transaction(db=>mutate(db,employee,'remove-roll',{id})),/tersedia/);
  }finally{s.sql.close();}
 });
-test('Retur supplier uang manual atau barang, owner saja dan pengulangan aman',()=>{
+test('Retur supplier potongan pembelian atau barang, owner saja dan pengulangan aman',()=>{
  const s=openStore(':memory:');try{
   s.transaction(db=>mutate(db,owner,'product',product));const id=s.read().products[0].id;
   const sale=s.transaction(db=>mutate(db,employee,'sale',{customerType:'normal',items:[{id,qty:4}]}));
   for(let i=0;i<2;i++)s.transaction(db=>returnSale(db,employee,{saleId:sale.id,type:'refund',reason:'Rusak',items:[{index:0,qty:2,condition:'damaged'}]}));
   const [a,b]=s.read().damaged;
   assert.throws(()=>s.transaction(db=>manage(db,employee,'supplier-settle',{id:a.id,type:'goods'})),/owner/);
-  assert.throws(()=>s.transaction(db=>manage(db,owner,'supplier-settle',{id:a.id,type:'money',amount:0})),/Nominal/);
-  s.transaction(db=>manage(db,owner,'supplier-settle',{id:a.id,type:'money',amount:35000}));assert.equal(s.read().products[0].stock,6);
+  assert.throws(()=>s.transaction(db=>manage(db,owner,'supplier-settle',{id:a.id,type:'credit',amount:0})),/Nominal/);
+  s.transaction(db=>manage(db,owner,'supplier-settle',{id:a.id,type:'credit',amount:35000}));assert.equal(s.read().products[0].stock,6);
   for(let i=0;i<2;i++)s.transaction(db=>manage(db,owner,'supplier-settle',{id:b.id,type:'goods'}));
   assert.equal(s.read().products[0].stock,8);assert.equal(s.read().damaged[0].settlement.amount,35000);assert.equal(s.read().activities.filter(a=>a.action==='supplier-settle').length,2);
  }finally{s.sql.close();}
@@ -70,7 +70,7 @@ test('Produk cepat: penjualan atomik, penolakan, persetujuan dan histori tetap u
   s.transaction(db=>manage(db,owner,'product-review',body));assert.equal(s.read().products[0].id,id);assert.equal(s.read().products[0].stock,7);assert.equal(s.read().products[0].supplierPrice,9000);assert.equal(s.read().sales[0].items[0].name,'Prise neuve');
   assert.throws(()=>s.transaction(db=>manage(db,owner,'category-delete',{name:'Lampu'})),/aktif/);
   s.transaction(db=>manage(db,owner,'product-delete',{id}));assert.throws(()=>s.transaction(db=>mutate(db,employee,'sale',{customerType:'normal',items:[{id,qty:1}]})),/tersedia/);
-  s.transaction(db=>returnSale(db,employee,{saleId:sale.id,type:'refund',reason:'Retur',items:[{index:0,qty:1,condition:'sellable'}]}));assert.equal(s.read().products[0].stock,8);
+  s.transaction(db=>returnSale(db,employee,{saleId:sale.id,type:'refund',reason:'Retur',items:[{index:0,qty:1,condition:'sellable'}]}));assert.equal(s.read().products[0].stock,7);
   s.transaction(db=>manage(db,owner,'category-delete',{name:'Lampu'}));assert.throws(()=>s.transaction(db=>mutate(db,owner,'product',{...product,sku:'NO'})),/Kategori/);
   s.transaction(db=>manage(db,owner,'category',{name:'Lampu'}));
   const next=s.transaction(db=>mutate(db,employee,'sale',payload));s.transaction(db=>manage(db,owner,'product-review',{id:next.items[0].productId,decision:'reject'}));assert.equal(s.read().products.at(-1).reviewStatus,'rejected');

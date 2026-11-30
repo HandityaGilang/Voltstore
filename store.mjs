@@ -13,7 +13,8 @@ export function openStore(file) {
  if(!sql.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='created_date'))sql.exec("ALTER TABLE users ADD COLUMN created_date TEXT NOT NULL DEFAULT '0000-01-01'");
  if(!sql.prepare('SELECT id FROM state').get()) sql.prepare('INSERT INTO state VALUES(1,?)').run(JSON.stringify({products:[],sales:[],activities:[]}));
  const read=()=>JSON.parse(sql.prepare('SELECT json FROM state WHERE id=1').get().json);
- function transaction(fn) {sql.exec('BEGIN IMMEDIATE');try{const db=read(),result=fn(db);sql.prepare('UPDATE state SET json=? WHERE id=1').run(JSON.stringify(db));sql.exec('COMMIT');return result;}catch(e){sql.exec('ROLLBACK');throw e;}}
+ function transaction(fn) {sql.exec('BEGIN IMMEDIATE');try{const db=read(),result=fn(db);recordInventorySnapshot(db);sql.prepare('UPDATE state SET json=? WHERE id=1').run(JSON.stringify(db));sql.exec('COMMIT');return result;}catch(e){sql.exec('ROLLBACK');throw e;}}
+ transaction(()=>{}); // Start recording from today without inventing past inventory.
  return {sql,read,transaction};
 }
 export const cable=p=>p.cat==='Kabel'&&p.unit==='meter'&&p.rollLength>0;
@@ -22,7 +23,7 @@ const number=(n,min=0)=>typeof n==='number'&&Number.isFinite(n)&&n>=min;
 function check(ok,msg){if(!ok)throw Error(msg);}
 function sync(p){if(cable(p))p.stock=round(p.sealedRolls*p.rollLength+p.openedRolls.reduce((a,r)=>a+r.remaining,0));}
 export function mutate(db,user,action,b){
- const owner=user.role==='owner';let detail='',result={ok:true};
+ const owner=user.role==='owner';let detail='',activityLabel='',result={ok:true};
  if(action==='product'){
   check(owner,'Hanya owner dapat menambah atau mengedit produk');
   const old=db.products.find(p=>p.id===b.id);
@@ -38,10 +39,10 @@ export function mutate(db,user,action,b){
   if(p.cat==='Kabel'&&p.unit==='meter')check(number(p.rollLength,0.001),'Panjang roll tidak valid');
   if(old)check(old.unit===p.unit&&old.cat===p.cat&&old.rollLength===p.rollLength,'Kategori, satuan, dan panjang roll produk lama tidak boleh diubah; buat SKU baru');
   if(cable(p)){check(Number.isInteger(b.stock),'Jumlah roll harus bulat');p.sealedRolls=old?.sealedRolls??b.stock;p.openedRolls=old?.openedRolls??[];sync(p);}else if(old)p.stock=old.stock;
-  if(old)Object.assign(old,p);else db.products.push(p);detail=p.name;
+  if(old)Object.assign(old,p);else db.products.push(p);detail=p.name;activityLabel=old?'Informasi produk diperbarui':'Produk baru ditambahkan';
  }else if(['stock','open-roll','add-roll','remove-roll'].includes(action)){
   const p=db.products.find(p=>p.id===b.id);check(p&&!p.archived&&!p.temporary,'Produk tidak tersedia');
-  if(action==='stock'){check(!cable(p),'Gunakan pengelolaan roll');check(number(b.qty,0.001)&&(p.unit==='meter'||Number.isInteger(b.qty)),'Jumlah tidak valid');check(['in','out'].includes(b.type),'Jenis perubahan tidak valid');const after=round(p.stock+(b.type==='in'?b.qty:-b.qty));check(after>=0,'Stok tidak cukup');detail=`${p.name}: ${p.stock} menjadi ${after} ${p.unit}`;p.stock=after;}
+  if(action==='stock'){check(!cable(p),'Gunakan pengelolaan roll');check(number(b.qty,0.001)&&(p.unit==='meter'||Number.isInteger(b.qty)),'Jumlah tidak valid');check(['in','out'].includes(b.type),'Jenis perubahan tidak valid');const after=round(p.stock+(b.type==='in'?b.qty:-b.qty));check(after>=0,'Stok tidak cukup');detail=`${p.name}: ${p.stock} menjadi ${after} ${p.unit}`;p.stock=after;activityLabel=b.type==='in'?'Stok ditambah':'Stok dikurangi';}
   else{check(cable(p),'Bukan produk kabel');if(action==='add-roll')p.sealedRolls++;else{check(p.sealedRolls>0,'Roll utuh tidak tersedia');p.sealedRolls--;if(action==='open-roll')p.openedRolls.push({id:randomUUID(),remaining:p.rollLength});}sync(p);detail=p.name;}
  }else if(action==='sale'){
   check(Array.isArray(b.items)&&b.items.length>0&&b.items.length<=100,'Keranjang tidak valid');check(['normal','reseller'].includes(b.customerType),'Jenis pelanggan tidak valid');
@@ -55,7 +56,28 @@ export function mutate(db,user,action,b){
    if(cable(p)){if(roll){check(Number.isInteger(x.qty)&&x.qty<=p.sealedRolls,'Roll utuh tidak cukup');p.sealedRolls-=x.qty;}else{const r=p.openedRolls.find(r=>r.id===x.sourceRollId);check(r&&x.qty<=r.remaining,'Sisa roll tidak cukup atau roll belum dipilih');r.remaining=round(r.remaining-x.qty);p.openedRolls=p.openedRolls.filter(r=>r.remaining>0);}sync(p);}else{check(x.qty<=p.stock,'Stok tidak cukup');p.stock=round(p.stock-x.qty);}
    p.sold=round(p.sold+x.qty*(roll?p.rollLength:1));return {productId:p.id,name:p.name,supplier:p.supplier||'',qty:x.qty,unit:roll?'roll':p.unit,price,saleMode:roll?'roll':'meter',sourceRollId:x.sourceRollId||null,metersPerRoll:roll?p.rollLength:null};});
   const now=new Date(),date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(now),time=now.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'});
-  const sale={id:'VS-'+randomUUID(),date,time,branch:selectedBranch,employeeId:user.id,employee:user.name,customerType:reseller?'Harga manual':'Pelanggan Biasa',customer:typeof b.customer==='string'&&b.customer.trim()?b.customer.trim().slice(0,100):'Pelanggan Biasa',payment:({cash:'Cash',transfer:'Transfer',qris:'QRIS'})[payment],items,total:items.reduce((a,x)=>a+x.qty*x.price,0)};db.sales.unshift(sale);detail=sale.id;result=sale;
+  const sale={id:nextDocumentId(db,'VS'),date,time,branch:selectedBranch,employeeId:user.id,employee:user.name,customerType:reseller?'Harga manual':'Pelanggan Biasa',customer:typeof b.customer==='string'&&b.customer.trim()?b.customer.trim().slice(0,100):'Pelanggan Biasa',payment:({cash:'Cash',transfer:'Transfer',qris:'QRIS'})[payment],items,total:items.reduce((a,x)=>a+x.qty*x.price,0)};db.sales.unshift(sale);detail=sale.id;result=sale;
  }else throw Error('Aksi tidak dikenal');
- db.activities.unshift({action,detail,by:user.name,userId:user.id,branch:'-',time:new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})});return result;
+ db.activities.unshift({action,label:activityLabel||undefined,detail,by:user.name,userId:user.id,branch:'-',time:new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})});return result;
+}
+
+export function recordInventorySnapshot(db,date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date())){
+ const products=db.products.filter(p=>!p.archived&&!p.temporary);
+ db.inventorySnapshots??=[];
+ const row={date,products:products.length,low:products.filter(p=>p.stock<=p.min).length};
+ const i=db.inventorySnapshots.findIndex(s=>s.date===date);
+ if(i<0)db.inventorySnapshots.push(row);else db.inventorySnapshots[i]=row;
+}
+
+// Called only inside the same SQLite transaction as the document save.
+export function nextDocumentId(db,prefix){
+ if(!['VS','RET'].includes(prefix))throw Error('Jenis nomor dokumen tidak valid');
+ const rows=prefix==='VS'?db.sales:(db.returns||[]);
+ db.documentSequences??={};
+ const pattern=new RegExp('^'+prefix+'-([0-9]+)$');
+ const highest=rows.reduce((n,row)=>{const match=pattern.exec(row.id);return match?Math.max(n,Number(match[1])):n;},0);
+ const next=Math.max(db.documentSequences[prefix]||0,highest)+1;
+ if(!Number.isSafeInteger(next))throw Error('Nomor dokumen melebihi batas');
+ db.documentSequences[prefix]=next;
+ return prefix+'-'+String(next).padStart(6,'0');
 }

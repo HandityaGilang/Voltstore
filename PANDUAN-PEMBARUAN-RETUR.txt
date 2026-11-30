@@ -1,0 +1,79 @@
+PEMBARUAN VOLTSTORE — RETUR, KREDIT SUPPLIER, NOTA, DASHBOARD
+30 November 2026
+
+CARA MEMASANG DI KOMPUTER SERVER BARU
+1. Pindahkan pembaruan-retur-dashboard.zip ke komputer server.
+2. Buka PowerShell di folder D:\Server Toko\Voltstore, lalu jalankan:
+   npm.cmd run backup
+   Pastikan perintah berhasil dan file cadangan tercipta sebelum melanjutkan.
+3. Di terminal aplikasi yang menjalankan npm.cmd start, tekan Ctrl+C.
+   Layanan Cloudflare tidak perlu dimatikan atau diatur ulang.
+4. Ekstrak ZIP ke folder sementara. Salin seluruh isi hasil ekstrak ke
+   D:\Server Toko\Voltstore. Pilih Replace untuk file kode yang sama.
+   Folder public dari ZIP harus digabung dengan folder public yang ada.
+   Jangan mengganti/menghapus seluruh folder public: aset lama masih diperlukan.
+   ZIP tidak berisi database, akun, token tunnel, atau data contoh.
+   Jangan menghapus folder data atau backups. Tidak perlu npm.cmd run setup.
+5. Di folder D:\Server Toko\Voltstore, jalankan:
+   npm.cmd start
+6. Buka https://app.voltstore.my.id lalu tekan Ctrl+F5 di komputer.
+   Di Android, tutup lalu buka lagi PWA. Masuk kembali bila diminta.
+7. Cek: dashboard memiliki kotak Potongan supplier, pilihan periode, dan tombol ?.
+   Formulir tindak lanjut supplier menawarkan Potongan pembelian berikutnya.
+
+ALUR RETUR PELANGGAN
+- Buka nota > Retur barang > jumlah, kondisi, alasan, dan uang kembali/tukar barang.
+- Semua retur baru, termasuk barang utuh, tidak kembali ke stok jual.
+- Barang otomatis masuk Laporan Retur, dikelompokkan menurut supplier pada nota.
+- Barang pengganti dari toko tetap mengurangi stok seperti penjualan biasa.
+- Nilai retur menggunakan harga pada nota asal dan dicatat pada tanggal retur.
+- Bila supplier belum diketahui pada nota, laporan menampilkan Belum ditentukan.
+- Pengembalian uang kepada pelanggan tetap tersedia; perubahan kredit ini berlaku
+  untuk penggantian DARI SUPPLIER, bukan pengembalian uang kepada pelanggan.
+
+TINDAK LANJUT SUPPLIER (OWNER)
+- Pilih Tindak lanjut pada laporan.
+- Barang baru: simpan setelah diterima. Jumlah yang sama menambah stok sekali.
+  Untuk kabel, barang diterima sebagai gulungan terbuka untuk diperiksa.
+- Potongan pembelian berikutnya: masukkan nominal yang disetujui supplier.
+  Ini adalah kredit potongan, bukan uang masuk, omzet, atau laba.
+- Saat membeli supply berikutnya, klik Catat pemakaian, isi nomor nota pembelian
+  supplier dan nominal yang benar-benar dipotong. Pemakaian sebagian didukung.
+- Contoh: kredit Rp50.000, tagihan Rp500.000. Jika kredit digunakan seluruhnya,
+  bayar Rp450.000. Sisa kredit menjadi Rp0. Tidak otomatis menambah stok.
+- Sistem mencatat kredit dan referensi pembelian; belum memiliki modul pembelian
+  atau hutang supplier lengkap. Stok barang pembelian baru ditambahkan seperti biasa.
+- Catatan penggantian uang lama dipertahankan sebagai Uang (catatan lama),
+  tidak dikonversi menjadi kredit secara otomatis.
+
+HAPUS NOTA
+- Owner membuka nota > Hapus nota > baca peringatan > centang persetujuan.
+- Penghapusan berarti ARSIP dari daftar aktif. Bukan pembatalan transaksi.
+- Stok, omzet, dan laporan retur tidak berubah karena pengarsipan.
+- Centang Tampilkan nota diarsipkan untuk membukanya lagi. Nota asal tetap
+  tersedia pada laporan supplier. CSV penjualan tetap menyertakan nota arsip.
+
+DASHBOARD
+- Klik kotak untuk memilih grafik. Tombol ? menjelaskan fungsi dan rumusnya.
+- Periode 7 / 14 / 30 / 90 / 365 hari mencakup hari ini, menggunakan WIB.
+- Penjualan kotor: semua nota, termasuk nota pengganti dan nota arsip.
+- Nilai retur: jumlah retur dikali harga pada nota asal, menurut tanggal retur.
+- Penjualan bersih: penjualan kotor dikurangi nilai retur. Bukan laba/saldo kas.
+- Jumlah transaksi: jumlah nota, termasuk nota barang pengganti dan nota arsip.
+- Retur ke supplier: jumlah baris laporan yang dibuat, bukan unit/belum selesai.
+- Potongan supplier: total kredit yang disetujui dalam periode, bukan sisa kredit.
+- Jumlah produk dan stok menipis: kotak menunjukkan kondisi saat ini; grafik
+  menunjukkan kondisi harian. Hari ini masih dapat berubah.
+- Riwayat stok baru dicatat sejak pembaruan. Hari sebelum catatan pertama tidak
+  memiliki data. Hari tanpa perubahan memakai kondisi terakhir yang tercatat.
+- Retur minggu depan mengurangi penjualan bersih minggu depan, bukan mengubah
+  tanggal nota lama. Periode yang mencakup kedua tanggal memuat kedua kejadian.
+
+DATA LAMA
+Retur lama yang sebelumnya menambah stok tidak dikurangi ulang otomatis.
+Perubahan aturan berlaku untuk retur baru. Cocokkan stok fisik dahulu bila
+ada retur lama yang perlu dipisahkan; ini menghindari pengurangan stok ganda.
+
+VALIDASI
+21 pengujian backend/kalkulasi lulus, ditambah pengujian browser untuk pilihan
+periode/grafik, penjelasan, kredit parsial, dan arsip nota yang terhubung ke retur.

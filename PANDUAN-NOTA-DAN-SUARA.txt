@@ -1,0 +1,44 @@
+PEMBARUAN NOTA, AKTIVITAS, DAN SUARA — VOLTSTORE
+
+Folder utama: D:\Projek\Voltstore
+
+1. Nota baru menggunakan nomor VS-000001, VS-000002, dan seterusnya.
+   Bukti retur menggunakan RET-000001 dan seterusnya.
+   Urutan disimpan di database dalam transaksi yang sama dengan penjualan.
+   Tidak diulang setelah restart atau pengarsipan. Nota lama tidak diganti;
+   hubungan nota dengan retur tetap utuh. Keunikan berlaku dalam database toko.
+   Jika memakai database baru yang kosong, urutan dimulai kembali dari awal.
+
+2. Riwayat aktivitas memakai bahasa sederhana, contohnya Penjualan dicatat,
+   Produk baru ditambahkan, Stok ditambah, Absen masuk, Izin dicatat,
+   Potongan supplier digunakan, dan Nota diarsipkan.
+   Nama pengguna tetap tampil. Toko absensi memakai nama toko, bukan angka.
+
+3. Suara memakai file asli volt-notification-marimba.wav, tersimpan di:
+   public\assets\sounds\volt-notification-marimba.wav
+   Bunyi mengikuti notifikasi singkat aplikasi, termasuk penyimpanan penjualan,
+   stok, absensi, akun, dan retur; juga peringatan yang tampil sebagai notifikasi.
+   Tombol Suara: aktif/mati ada di bagian atas, dekat Keluar.
+   Pilihan disimpan pada browser/perangkat tersebut.
+   Suara membutuhkan interaksi pertama (klik/sentuh/tombol keyboard), mengikuti
+   aturan browser. Pastikan volume media Android aktif. Ini suara dalam aplikasi
+   ketika terbuka, bukan push notification saat PWA ditutup.
+
+MEMAKAI PERUBAHAN
+- Jika aplikasi dijalankan dari D:\Projek\Voltstore, lakukan backup:
+  npm.cmd run backup
+- Di terminal server aplikasi tekan Ctrl+C, lalu jalankan npm.cmd start kembali.
+- Refresh browser dengan Ctrl+F5; tutup dan buka lagi PWA pada HP.
+- Cloudflare tidak perlu diubah. Tidak perlu membuat database atau akun ulang.
+
+KOMPUTER SERVER LAIN
+Gunakan pembaruan-voltstore.zip. Isinya mencakup pembaruan retur/dashboard
+sebelumnya dan pembaruan nota/aktivitas/suara ini. Tidak ada database atau token.
+Backup dahulu, hentikan aplikasi, ekstrak ke folder sementara, lalu salin isinya
+ke folder aplikasi server. Gabungkan folder public, jangan menghapus folder lama.
+Jalankan npm.cmd start lagi. Folder data dan backups harus dipertahankan.
+
+VALIDASI
+24 pengujian lulus, mencakup nomor unik, restart, arsip, rollback, referensi retur,
+pengiriman ulang penjualan, aset audio HTTP, kontrol bisu, dan kegagalan audio.
+SHA256 aset cocok dengan WAV asli pengguna.

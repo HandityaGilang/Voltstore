@@ -13,7 +13,7 @@ const owner={id:'o',name:'Pemilik',role:'owner',branch:0};
 const input={username:'andi',name:'Andi',password:'uji-1234'};
 test('Database kosong, akun hanya owner, hash tidak bocor, username unik',()=>{
  const f=fixture();try{
-  assert.deepEqual(f.store.read(),{products:[],sales:[],activities:[]});
+  assert.deepEqual({...f.store.read(),inventorySnapshots:[]},{products:[],sales:[],activities:[],inventorySnapshots:[]});
   assert.throws(()=>createEmployee(f.store,{role:'employee'},input),/owner/);
   assert.throws(()=>createEmployee(f.store,owner,{...input,password:'1234567'}),/8/);
   const employee=createEmployee(f.store,owner,{...input,role:'owner'});

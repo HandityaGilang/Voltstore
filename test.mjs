@@ -30,6 +30,7 @@ test('HTTP login, pembatasan API dan idempotensi penjualan',async()=>{
   await new Promise((resolve,reject)=>{child.stdout.once('data',resolve);child.once('error',reject);child.once('exit',code=>reject(Error('Server exited '+code)));});
   const call=(path,data,cookie,key)=>fetch('http://127.0.0.1:18789/api/'+path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{}),...(key?{'Idempotency-Key':key}:{})},body:data?JSON.stringify(data):undefined});
   assert.equal((await call('state')).status,401);
+  const audio=await fetch('http://127.0.0.1:18789/assets/sounds/volt-notification-marimba.wav');assert.equal(audio.status,200);assert.equal(audio.headers.get('content-type'),'audio/wav');assert.equal(Buffer.from(await audio.arrayBuffer()).subarray(0,4).toString(),'RIFF');
   const login=await call('login',{username:'andi',password:'password-testing-123'});assert.equal(login.status,200);const cookie=login.headers.get('set-cookie').split(';')[0];
   assert.equal((await call('product',{name:'Tidak boleh'},cookie)).status,400);
   const payload={customerType:'normal',branch:0,items:[{id,qty:2,price:1}]};
