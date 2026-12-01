@@ -1,3 +1,4 @@
+process.env.VOLTSTORE_DEMO='1';
 import {mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -44,6 +45,14 @@ store.transaction(db=>{
   const sale=mutate(db,owner,'sale',{customerType:'normal',customer:'Pelanggan retur contoh',items:[{id,qty}]});
   returnSale(db,owner,{saleId:sale.id,type:'refund',reason:'Contoh barang rusak dari pelanggan',items:[{index:0,qty,condition:'damaged'}]});
   if(type)manage(db,owner,'supplier-settle',{id:db.damaged.at(-1).id,type,amount});
+ }
+ if(process.env.VOLTSTORE_UI==='simple'){
+  const brands=['Philips','Broco','Schneider','Supreme','Panasonic'];
+  db.products.forEach((p,i)=>{p.brand=brands[i%brands.length];p.supplierPrice=Math.round(p.price*.65);});
+  db.sales.forEach((s,i)=>{s.customer=['Pak Budi','Bu Rina','Pelanggan umum','Toko Sinar Jaya'][i%4];s.payment=['Cash','Transfer','QRIS'][i%3];});
+  for(const [name,price] of [['Adaptor lampu E27',18000],['Soket outdoor 16A',45000]])mutate(db,{id:'demo-1',name:'Andi Pratama',role:'employee'},'sale',{customerType:'normal',customer:'Pak Dedi',items:[{quick:true,name,price,qty:1}]});
+  const credit=db.damaged.find(r=>r.settlement?.type==='credit');if(credit)manage(db,owner,'supplier-credit-use',{id:credit.id,requestId:'dummy-credit-use-0001',reference:'SUP-CONTOH-001',amount:10000});
+  db.inventorySnapshots=[];for(let ago=6;ago>=0;ago--){const d=new Date();d.setUTCDate(d.getUTCDate()-ago);db.inventorySnapshots.push({date:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(d),products:50,low:4+(ago%3)});}
  }
  db.activities.unshift({action:'Demo dimuat',detail:'Seluruh produk, penjualan, dan absensi ini adalah data palsu.',by:'Sistem preview',branch:'-',time:new Date().toLocaleString('id-ID')});
 });

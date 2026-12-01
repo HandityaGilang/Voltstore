@@ -8,15 +8,15 @@ function canAutoSync(){
 }
 let syncingLatest=false;
 async function syncLatest(){
- if(syncingLatest||!canAutoSync())return;
+ if(syncingLatest||document.hidden||!signedIn)return;
  syncingLatest=true;
  const userId=signedIn.id,generation=refreshGeneration;
  try{
   const latest=await api('updates');
   if(!canAutoSync()||signedIn.id!==userId||refreshGeneration!==generation)return;
-  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date());
+  const today=latest.today||serverToday;
   if(latest.revision!==serverRevision||today!==serverToday)await refresh({background:true});
- }catch{/* Retry next tick. Failed network requests never erase the current screen. */}
+ }catch{serverPresence.fail();paintServerPresence();}
  finally{syncingLatest=false;}
 }
 setInterval(syncLatest,2000);

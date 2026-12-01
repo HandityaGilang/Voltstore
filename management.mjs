@@ -3,7 +3,13 @@ import {randomUUID} from 'node:crypto';
 const check=(v,m)=>{if(!v)throw Error(m);};
 export function manage(db,user,action,b){
  check(user.role==='owner','Hanya owner dapat melakukan tindakan ini');
- if(action==='sale-archive'){
+ if(action==='notification'){
+  const p=db.products.find(p=>p.id===b.id&&p.temporary);check(p,'Pemberitahuan tidak ditemukan');
+  check(['done','delete'].includes(b.type),'Tindakan pemberitahuan tidak valid');
+  const field=b.type==='done'?'notificationDoneAt':'notificationDeletedAt';
+  if(p[field])return {ok:true};
+  p[field]=new Date().toISOString();p.notificationBy=user.name;
+ }else if(action==='sale-archive'){
   const sale=db.sales.find(s=>s.id===b.id);check(sale,'Nota tidak ditemukan');
   check(b.confirmed===true,'Konfirmasi penghapusan nota dari laporan diperlukan');
   if(sale.archivedAt)return {ok:true};
@@ -46,7 +52,7 @@ export function manage(db,user,action,b){
  }else throw Error('Tindakan tidak dikenal');
  const item=db.products.find(p=>p.id===b.id),supplierRow=(db.damaged||[]).find(r=>r.id===b.id);
  const detail=supplierRow?`${supplierRow.name} · ${supplierRow.supplier||'Supplier belum diisi'} · Nota ${supplierRow.saleId}`:item?item.name:b.name||b.id;
- const label=action==='product-review'?(b.decision==='approve'?'Produk sementara disetujui':'Produk sementara ditolak'):action==='supplier-settle'?(b.type==='goods'?'Barang pengganti supplier diterima':'Potongan supplier dicatat'):undefined;
+ const label=action==='notification'?(b.type==='done'?'Pemberitahuan ditandai selesai':'Pemberitahuan dihapus'):action==='product-review'?(b.decision==='approve'?'Produk sementara disetujui':'Produk sementara ditolak'):action==='supplier-settle'?(b.type==='goods'?'Barang pengganti supplier diterima':'Potongan supplier dicatat'):undefined;
  db.activities.unshift({action,label,detail,by:user.name,branch:'-',time:new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})});return {ok:true};
 }
 export function parseCsv(text){

@@ -2,6 +2,14 @@
 
 Panduan tanpa domain berbayar dan pemasangan Android: [PANDUAN-ANDROID.md](PANDUAN-ANDROID.md).
 
+## Pembaruan dari GitHub
+
+Tampilan sederhana (sebelumnya Dummy 2) kini menjadi tampilan utama `npm.cmd start`, tanpa tombol login demo atau data contoh. Di komputer server, hentikan aplikasi dengan Ctrl+C, jalankan `npm.cmd run backup`, lalu `git pull` dan `npm.cmd start`. Cloudflare tetap menggunakan http://127.0.0.1:8787. Tidak perlu memasang ulang PWA; tutup lalu buka kembali aplikasi.
+
+Database dan akun yang sudah ada tetap digunakan dari `data/voltstore.sqlite` (atau DB_PATH yang sudah diatur). Jika ini instalasi pertama tanpa akun, jalankan `npm.cmd run setup` sekali sebelum start. Node.js minimal versi 24, tidak membutuhkan npm install. Jangan push database, konfigurasi privat, atau token tunnel. Pastikan seluruh perubahan source dan aset baru ikut commit.
+
+Untuk mencoba data palsu saja: `npm.cmd run preview:2` (18811) atau `npm.cmd run preview:mobile` (18812/mobile-preview.html). Keduanya membuat database sementara terpisah; jangan gunakan perintah preview sebagai server toko.
+
 ## Versi operasional dan preview
 
 Aplikasi operasional: `npm start`, alamat http://127.0.0.1:8787. UI berada di public/; memakai login dan SQLite. Database baru kosong, tanpa produk, transaksi, atau absensi contoh. Database yang sudah ada tidak dihapus. Buat owner pertama melalui `npm run setup` di PC pribadi; password pada prompt terminal terlihat. Buat pegawai berikutnya melalui menu Pegawai milik owner.

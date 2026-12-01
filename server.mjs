@@ -1,3 +1,4 @@
+import {renderAppHtml} from './preview-ui.mjs';
 import {manage,importStock} from './management.mjs';
 import {returnSale} from './returns.mjs';
 import http from 'node:http';
@@ -9,20 +10,24 @@ import {createEmployee,recordAttendance,attendanceReport,dayKey,stockCsv,csv,bra
 const root=fileURLToPath(new URL('.',import.meta.url));
 const store=openStore(process.env.DB_PATH||root+'data/voltstore.sqlite');
 const sessions=new Map(),attempts=new Map();
+const demoMode=process.env.VOLTSTORE_DEMO==='1';
+const mobilePreview=demoMode&&process.env.VOLTSTORE_MOBILE_PREVIEW==='1'&&process.env.VOLTSTORE_UI==='simple';
 const port=Number(process.env.PORT||8787);
 const tokenHash=t=>createHash('sha256').update(t).digest('hex');
 function send(res,status,data){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(data));}
 async function body(req){let text='';for await(const chunk of req){text+=chunk;if(text.length>100000)throw Error('Permintaan terlalu besar');}return JSON.parse(text||'{}');}
 const server=http.createServer(async(req,res)=>{
- res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','no-referrer');
- res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+ res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options',mobilePreview?'SAMEORIGIN':'DENY');res.setHeader('Referrer-Policy','no-referrer');
+ res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'".replace("frame-ancestors 'none'",mobilePreview?"frame-ancestors 'self'":"frame-ancestors 'none'"));
  try{
   const url=new URL(req.url,'http://localhost'),path=url.pathname;
+  if(mobilePreview&&path==='/mobile-preview.html'&&req.method==='GET'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(readFileSync(root+'public/mobile-preview.html'));}
   if(req.method==='GET'&&/^\/assets\/icons\/[a-z-]+\.svg$/.test(path)){try{const svg=readFileSync(root+'public'+path);res.writeHead(200,{'Content-Type':'image/svg+xml'});return res.end(svg);}catch{return send(res,404,{error:'Aset tidak ditemukan'});}}
-  const pwaFiles={'/sync.js':'text/javascript; charset=utf-8','/sounds.js':'text/javascript; charset=utf-8','/activity.js':'text/javascript; charset=utf-8','/assets/sounds/volt-notification-marimba.wav':'audio/wav','/metrics.js':'text/javascript; charset=utf-8','/manifest.webmanifest':'application/manifest+json; charset=utf-8','/sw.js':'text/javascript; charset=utf-8','/pwa.js':'text/javascript; charset=utf-8','/catalog.js':'text/javascript; charset=utf-8','/offline.html':'text/html; charset=utf-8','/assets/pwa/icon-192.png':'image/png','/assets/pwa/icon-512.png':'image/png'};
+  if(demoMode&&path==='/demo-login.js'&&req.method==='GET'){res.setHeader('Content-Type','text/javascript; charset=utf-8');return res.end(readFileSync(root+'public/demo-login.js'));}
+  const pwaFiles={'/presence.js':'text/javascript; charset=utf-8','/simple.js':'text/javascript; charset=utf-8','/simple.css':'text/css; charset=utf-8','/sync.js':'text/javascript; charset=utf-8','/sounds.js':'text/javascript; charset=utf-8','/activity.js':'text/javascript; charset=utf-8','/assets/sounds/volt-notification-marimba.wav':'audio/wav','/metrics.js':'text/javascript; charset=utf-8','/manifest.webmanifest':'application/manifest+json; charset=utf-8','/sw.js':'text/javascript; charset=utf-8','/pwa.js':'text/javascript; charset=utf-8','/catalog.js':'text/javascript; charset=utf-8','/offline.html':'text/html; charset=utf-8','/assets/pwa/icon-192.png':'image/png','/assets/pwa/icon-512.png':'image/png'};
   if(req.method==='GET'&&Object.hasOwn(pwaFiles,path)){res.setHeader('Content-Type',pwaFiles[path]);if(path==='/sw.js')res.setHeader('Service-Worker-Allowed','/');return res.end(readFileSync(root+'public'+path));}
   if(path==='/health'&&req.method==='GET'){store.sql.prepare('SELECT 1').get();return send(res,200,{ok:true});}
-  if(req.method==='GET'&&(path==='/'||path==='/client.js'||path==='/live.css')){res.setHeader('Content-Type',path==='/'?'text/html; charset=utf-8':path==='/live.css'?'text/css; charset=utf-8':'text/javascript; charset=utf-8');res.end(readFileSync(root+'public/'+(path==='/'?'index.html':path.slice(1))));return;}
+  if(req.method==='GET'&&(path==='/'||path==='/client.js'||path==='/live.css')){res.setHeader('Content-Type',path==='/'?'text/html; charset=utf-8':path==='/live.css'?'text/css; charset=utf-8':'text/javascript; charset=utf-8');const file=readFileSync(root+'public/'+(path==='/'?'index.html':path.slice(1)));res.end(path==='/'?renderAppHtml(file.toString('utf8'),demoMode?process.env.VOLTSTORE_UI:'simple',demoMode):file);return;}
   if(!path.startsWith('/api/'))return send(res,404,{error:'Tidak ditemukan'});
   // Browsers must make same-origin requests; native clients use the same web origin.
   if(req.headers.origin){const origin=new URL(req.headers.origin);if(origin.host!==req.headers.host)return send(res,403,{error:'Origin ditolak'});}
@@ -35,8 +40,8 @@ const server=http.createServer(async(req,res)=>{
   const session=sessions.get(tokenHash(token)),u=session&&session.expires>Date.now()?store.sql.prepare('SELECT id,username,name,role FROM users WHERE id=?').get(session.id):null;
   if(!u)return send(res,401,{error:'Silakan login'});
   if(path==='/api/logout'&&req.method==='POST'){sessions.delete(tokenHash(token));res.setHeader('Set-Cookie','session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');return send(res,200,{ok:true});}
-  if(path==='/api/updates'&&req.method==='GET')return send(res,200,{revision:store.revision});
-  if(path==='/api/state'&&req.method==='GET'){const db=store.read();db.attendance??=[];if(u.role!=='owner'){db.attendance=db.attendance.filter(a=>a.userId===u.id);}else db.reviewProducts=db.products.filter(p=>p.temporary);db.products=db.products.filter(p=>!p.temporary&&!p.archived);if(u.role!=='owner')db.products.forEach(p=>delete p.supplierPrice);return send(res,200,{user:u,db,today:dayKey(),revision:store.revision});}
+  if(path==='/api/updates'&&req.method==='GET')return send(res,200,{revision:store.revision,serverTime:new Date().toISOString(),today:dayKey(),pendingCount:u.role==='owner'?store.read().products.filter(p=>p.temporary&&p.reviewStatus==='pending'&&!p.notificationDoneAt&&!p.notificationDeletedAt).length:0});
+  if(path==='/api/state'&&req.method==='GET'){const db=store.read();db.attendance??=[];if(u.role!=='owner'){db.attendance=db.attendance.filter(a=>a.userId===u.id);}else db.reviewProducts=db.products.filter(p=>p.temporary);db.products=db.products.filter(p=>!p.temporary&&!p.archived);if(u.role!=='owner')db.products.forEach(p=>delete p.supplierPrice);return send(res,200,{user:u,db,today:dayKey(),revision:store.revision,serverTime:new Date().toISOString(),pendingCount:u.role==='owner'?db.reviewProducts.filter(p=>p.reviewStatus==='pending'&&!p.notificationDoneAt&&!p.notificationDeletedAt).length:0});}
   if(path==='/api/employees'&&req.method==='GET'){if(u.role!=='owner')return send(res,403,{error:'Akses owner diperlukan'});return send(res,200,store.sql.prepare("SELECT id,username,name FROM users WHERE role='employee' ORDER BY name").all());}
   if(path==='/api/attendance-report'&&req.method==='GET'){if(u.role!=='owner')return send(res,403,{error:'Akses owner diperlukan'});return send(res,200,attendanceReport(store,url.searchParams.get('date')||dayKey()));}
   if(['/api/stock.csv','/api/rolls.csv','/api/attendance.csv'].includes(path)&&req.method==='GET'){
@@ -50,7 +55,7 @@ const server=http.createServer(async(req,res)=>{
   }
   if(req.method==='POST'){
    const action=path.slice(5),b=await body(req);let result;
-   if(['category','supplier-settle','supplier-credit-use','sale-archive','product-delete','category-delete','product-review'].includes(action))return send(res,200,store.transaction(db=>manage(db,u,action,b)));
+   if(['notification','category','supplier-settle','supplier-credit-use','sale-archive','product-delete','category-delete','product-review'].includes(action))return send(res,200,store.transaction(db=>manage(db,u,action,b)));
    if(action==='stock-import')return send(res,200,store.transaction(db=>importStock(db,u,b)));
    if(action==='employees'){if(u.role!=='owner')return send(res,403,{error:'Akses owner diperlukan'});return send(res,201,createEmployee(store,u,b));}
    if(action==='attendance')return send(res,200,store.transaction(db=>recordAttendance(db,u,b)));

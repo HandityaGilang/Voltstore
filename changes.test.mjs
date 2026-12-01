@@ -94,15 +94,15 @@ test('Sinkronisasi otomatis mendeteksi perubahan, menunda form, dan pulih setela
  const {readFileSync}=await import('node:fs');const {runInNewContext}=await import('node:vm');
  let checks=0,refreshes=0,revision=1,failure=false,editing=false;
  const modal={innerHTML:''};const listeners={};
- const context={signedIn:{id:'owner'},busy:false,page:'Laporan Penjualan',refreshGeneration:0,serverRevision:1,serverToday:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date()),Date,Intl,
+ const context={serverPresence:{fail(){}},paintServerPresence(){},signedIn:{id:'owner'},busy:false,page:'Laporan Penjualan',refreshGeneration:0,serverRevision:1,serverToday:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date()),Date,Intl,
  document:{hidden:false,activeElement:{matches:()=>editing},getElementById:()=>modal,addEventListener:(e,f)=>listeners[e]=f},window:{addEventListener:(e,f)=>listeners[e]=f},setInterval:(fn,ms)=>assert.equal(ms,2000),
  api:async()=>{checks++;if(failure)throw Error('offline');return {revision};},refresh:async options=>{assert.equal(options.background,true);refreshes++;context.serverRevision=revision;}};
  runInNewContext(readFileSync(new URL('./public/sync.js',import.meta.url),'utf8'),context);
  await context.syncLatest();assert.equal(checks,1);assert.equal(refreshes,0);
  revision=2;await context.syncLatest();assert.equal(refreshes,1);
- modal.innerHTML='<form>Isian belum tersimpan</form>';revision=3;await context.syncLatest();assert.equal(refreshes,1);assert.equal(checks,2);
- modal.innerHTML='';editing=true;await context.syncLatest();assert.equal(checks,2);
- editing=false;context.page='Penjualan';await context.syncLatest();assert.equal(checks,2);
+ modal.innerHTML='<form>Isian belum tersimpan</form>';revision=3;await context.syncLatest();assert.equal(refreshes,1);assert.equal(checks,3);
+ modal.innerHTML='';editing=true;await context.syncLatest();assert.equal(checks,4);
+ editing=false;context.page='Penjualan';await context.syncLatest();assert.equal(checks,5);
  context.page='Dashboard';failure=true;await context.syncLatest();assert.equal(refreshes,1);
  failure=false;await context.syncLatest();assert.equal(refreshes,2);
  context.api=async()=>{modal.innerHTML='Nota sedang dibuka';return {revision:4};};await context.syncLatest();assert.equal(refreshes,2);
@@ -110,4 +110,27 @@ test('Sinkronisasi otomatis mendeteksi perubahan, menunda form, dan pulih setela
 });
 test('Revisi sinkronisasi hanya berubah setelah transaksi berhasil',()=>{
  const s=openStore(':memory:');try{const before=s.revision;assert.throws(()=>s.transaction(()=>{throw Error('gagal');}));assert.equal(s.revision,before);s.transaction(db=>{db.categories=['Baru'];});assert.ok(s.revision>before);}finally{s.sql.close();}
+});
+
+
+test('Notification dismissal preserves transactions and stock',()=>{
+ const {s}=fixture();try{
+ s.transaction(db=>db.products.push({id:999,name:'Produk cepat',temporary:true,reviewStatus:'pending',stock:0}));
+ const before=s.read();
+ assert.throws(()=>s.transaction(db=>manage(db,employee,'notification',{id:999,type:'done'})),/owner/);
+ for(const type of ['done','delete'])for(let i=0;i<2;i++)s.transaction(db=>manage(db,owner,'notification',{id:999,type}));
+ const after=s.read(),p=after.products.find(p=>p.id===999);
+ assert.ok(p.notificationDoneAt);assert.ok(p.notificationDeletedAt);assert.equal(p.reviewStatus,'pending');assert.equal(p.stock,0);
+ assert.deepEqual(after.sales,before.sales);assert.deepEqual(after.products[0],before.products[0]);assert.equal(after.activities.filter(a=>a.action==='notification').length,2);
+ }finally{s.sql.close();}
+});
+test('Server clock detects stale connection and recovers',async()=>{
+ const {readFileSync}=await import('node:fs');const {runInNewContext}=await import('node:vm');
+ const ctx={performance:{now:()=>0},setInterval(){},window:{addEventListener(){}},document:{getElementById:()=>null}};
+ runInNewContext(readFileSync(new URL('./public/presence.js',import.meta.url),'utf8'),ctx);
+ let tick=0;const p=ctx.createServerPresence(()=>tick);assert.equal(p.read().connected,false);
+ p.accept({serverTime:'2026-12-01T00:00:00Z',pendingCount:2});tick=2000;
+ assert.equal(p.read().time.toISOString(),'2026-12-01T00:00:02.000Z');assert.equal(p.read().pending,2);assert.equal(p.read().connected,true);
+ tick=10000;assert.equal(p.read().connected,false);p.accept({serverTime:'2026-12-01T00:00:10Z',pendingCount:0});assert.equal(p.read().connected,true);
+ p.fail();assert.equal(p.read().connected,false);
 });

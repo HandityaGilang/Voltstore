@@ -4,3 +4,15 @@ android/local.properties
 android/**/build/
 backups/
 logs/
+
+# Private server configuration and local database copies
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+node_modules/
+tools/*.json
+tools/*.pem

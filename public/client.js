@@ -1,6 +1,6 @@
 let paymentMethod='cash';
 let signedIn=null,busy=false,pendingSale=null,serverToday='',employees=[],attendanceRows=[],reportDate='';
-async function api(path,data,key){const r=await fetch('/api/'+path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',...(key?{'Idempotency-Key':key}:{})},body:data?JSON.stringify(data):undefined});const out=await r.json();if(!r.ok){if(r.status===401)loginView();throw Error(out.error||'Server tidak tersedia');}return out;}
+async function api(path,data,key){const r=await fetch('/api/'+path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',...(key?{'Idempotency-Key':key}:{})},body:data?JSON.stringify(data):undefined,...(path==='updates'?{signal:AbortSignal.timeout(5000)}:{})});const out=await r.json();if(out.serverTime){serverPresence.accept(out);paintServerPresence();}if(!r.ok){if(r.status===401)loginView();throw Error(out.error||'Server tidak tersedia');}return out;}
 function loginView(){signedIn=null;refreshGeneration++;serverRevision=null;document.querySelector('.app').style.display='none';document.getElementById('mobileNav').style.display='none';document.getElementById('modalRoot').innerHTML='<div class="modalbg"><form class="modal" id="login"><h3>Masuk VoltStore</h3><p>Gunakan akun yang dibuat oleh pemilik toko.</p><div class="field"><label>Username</label><input name="username" autocomplete="username" required></div><div class="field"><label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required></div><label class="login-show-password"><input type="checkbox" aria-controls="loginPassword" onchange="toggleLoginPassword(this.checked)"> Tampilkan password</label><button class="btn primary">Masuk</button><p id="loginError" role="alert"></p></form></div>';document.getElementById('login').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button');button.disabled=true;try{await api('login',Object.fromEntries(new FormData(form)));await refresh();}catch(err){const el=document.getElementById('loginError');if(el)el.textContent=err.message;}finally{button.disabled=false;}};}
 let refreshGeneration=0,serverRevision=null;
 async function refresh(options={}){
@@ -17,7 +17,7 @@ async function refresh(options={}){
  document.querySelector('.app').style.display='flex';document.getElementById('mobileNav').style.display='';
  document.getElementById('modalRoot').innerHTML='';
  document.querySelector('.role-switch').innerHTML=notificationSoundButton()+'<button onclick="logout()">Keluar</button>';
- document.getElementById('activeBranch').disabled=role==='employee';render();return true;
+ document.getElementById('activeBranch').disabled=role==='employee';ensureHeaderPresence();render();return true;
 }
 
 const oldRenderNav=renderNav;
@@ -42,7 +42,7 @@ function categoryAsset(cat){const names={'Kabel':'cable','Lampu':'lamp','Aksesor
 renderNav=function(){
  const items=navItems();if(!items.includes(page))page=items[0];
  document.body.classList.toggle('employee-mode',role==='employee');
- for(const id of ['sideNav','mobileNav'])document.getElementById(id).innerHTML=items.map(p=>`<button aria-label="${p}" ${page===p?'aria-current="page"':''} class="${page===p?'active':''}" onclick="go('${p}')">${menuIcon(p)}<span>${p==='Pemberitahuan'?'Pemberitahuan ('+(db.reviewProducts||[]).filter(p=>p.reviewStatus==='pending').length+')':id==='mobileNav'?({'Beranda':'Beranda','Stok Barang':'Stok','Riwayat Aktivitas':'Riwayat','Laporan Penjualan':'Penjualan','Laporan Absensi':'Absensi'}[p]||p):p}</span></button>`).join('');
+ for(const id of ['sideNav','mobileNav'])document.getElementById(id).innerHTML=items.map(p=>`<button aria-label="${p}" ${page===p?'aria-current="page"':''} class="${page===p?'active':''}" onclick="go('${p}')">${menuIcon(p)}<span>${p==='Pemberitahuan'?'Pemberitahuan ('+(db.reviewProducts||[]).filter(p=>p.reviewStatus==='pending'&&!p.notificationDoneAt&&!p.notificationDeletedAt).length+')':id==='mobileNav'?({'Beranda':'Beranda','Stok Barang':'Stok','Riwayat Aktivitas':'Riwayat','Laporan Penjualan':'Penjualan','Laporan Absensi':'Absensi'}[p]||p):p}</span></button>`).join('');
  document.getElementById('crumb').textContent=page;
 };
 let stockPage=1;

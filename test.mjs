@@ -30,6 +30,12 @@ test('HTTP login, pembatasan API dan idempotensi penjualan',async()=>{
  try{
   await new Promise((resolve,reject)=>{child.stdout.once('data',resolve);child.once('error',reject);child.once('exit',code=>reject(Error('Server exited '+code)));});
   const call=(path,data,cookie,key)=>fetch('http://127.0.0.1:18789/api/'+path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{}),...(key?{'Idempotency-Key':key}:{})},body:data?JSON.stringify(data):undefined});
+  const home=await fetch('http://127.0.0.1:18789/');const html=await home.text();
+  assert.ok(html.includes('class="simple-ui"'));assert.ok(html.includes('src="/simple.js"'));assert.ok(!html.includes('demo-login.js'));assert.ok(!html.includes('Dummy 2'));assert.equal(home.headers.get('x-frame-options'),'DENY');
+  assert.equal((await fetch('http://127.0.0.1:18789/demo-login.js')).status,404);
+  assert.equal((await fetch('http://127.0.0.1:18789/mobile-preview.html')).status,404);
+  const ui=await(await fetch('http://127.0.0.1:18789/simple.js')).text();assert.ok(!ui.includes('PreviewVolt2026!'));assert.ok(!ui.includes('simpleDemoLogin'));
+  for(const asset of ['/simple.css','/presence.js','/assets/icons/illustration-notification.svg'])assert.equal((await fetch('http://127.0.0.1:18789'+asset)).status,200);
   assert.equal((await call('state')).status,401);assert.equal((await call('updates')).status,401);
   const ownerLogin=await call('login',{username:'owner',password:'owner-test-123'}),ownerCookie=ownerLogin.headers.get('set-cookie').split(';')[0];
   const beforeUpdate=await(await call('updates',null,ownerCookie)).json();

@@ -41,7 +41,7 @@ function toggleNotificationSound(){notificationSound.toggle();const button=docum
 function createReviewTracker(){
  let userId=null,seen=new Set();
  return state=>{
-  const pending=state.user.role==='owner'?(state.db.reviewProducts||[]).filter(p=>p.reviewStatus==='pending'):[];
+  const pending=state.user.role==='owner'?(state.db.reviewProducts||[]).filter(p=>p.reviewStatus==='pending'&&!p.notificationDoneAt&&!p.notificationDeletedAt):[];
   if(userId!==state.user.id){userId=state.user.id;seen=new Set(pending.map(p=>p.id));return [];}
   const fresh=pending.filter(p=>!seen.has(p.id));pending.forEach(p=>seen.add(p.id));return fresh;
  };
