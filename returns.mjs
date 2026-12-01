@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {cable,mutate,nextDocumentId} from './store.mjs';
+import {cable,mutate,nextDocumentId,validMoney} from './store.mjs';
 import {dayKey} from './operations.mjs';
 const check=(ok,msg)=>{if(!ok)throw Error(msg);};
 const round=n=>Math.round(n*1000)/1000;
@@ -24,7 +24,7 @@ export function returnSale(db,user,b){
   p.sold=Math.max(0,round((p.sold||0)-physical));
   return {index:x.index,productId:p.id,name:original.name,qty:x.qty,unit:original.unit,price:original.price,metersPerRoll:original.metersPerRoll,condition:x.condition,total:x.qty*original.price};
  });
- const credit=items.reduce((n,x)=>n+x.total,0);let replacement=null;
+ const credit=items.reduce((n,x)=>n+x.total,0);check(validMoney(credit),'Nilai retur tidak valid; maksimal Rp1 triliun');let replacement=null;
  if(b.type==='exchange'){
   check(Array.isArray(b.replacement?.items)&&b.replacement.items.length,'Pilih barang pengganti');
   replacement=mutate(db,user,'sale',{...b.replacement,customer:sale.customer||'Pembeli retur'});

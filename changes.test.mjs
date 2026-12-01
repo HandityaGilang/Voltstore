@@ -134,3 +134,34 @@ test('Server clock detects stale connection and recovers',async()=>{
  tick=10000;assert.equal(p.read().connected,false);p.accept({serverTime:'2026-12-01T00:00:10Z',pendingCount:0});assert.equal(p.read().connected,true);
  p.fail();assert.equal(p.read().connected,false);
 });
+
+
+test('Batas uang berlaku pada produk, supplier, harga manual, quick, roll dan total; rollback utuh',()=>{
+ const s=openStore(':memory:');try{
+ const p={name:'QC',sku:'MONEY',cat:'Lampu',unit:'pcs',stock:10,min:1,price:600000000000};
+ for(const bad of [{...p,price:1e308},{...p,supplierPrice:1e308}])assert.throws(()=>s.transaction(db=>mutate(db,owner,'product',bad)));
+ s.transaction(db=>mutate(db,owner,'product',p));const id=s.read().products[0].id;
+ const cases=[{customerType:'reseller',customer:'QC',items:[{id,qty:1,price:1e308}]},{customerType:'normal',items:[{quick:true,name:'QC',qty:2,price:1e308}]},{customerType:'normal',items:[{id,qty:1},{id,qty:1}]},{customerType:'normal',items:[{quick:true,name:'QC',qty:2,price:600000000000}]}];
+ for(const input of cases){const before=s.read();assert.throws(()=>s.transaction(db=>mutate(db,employee,'sale',input)));assert.deepEqual(s.read(),before);}
+ s.transaction(db=>mutate(db,owner,'product',{...p,sku:'ROLL',cat:'Kabel',unit:'meter',rollLength:100,price:20000000000,stock:1}));const roll=s.read().products.at(-1),before=s.read();
+ assert.throws(()=>s.transaction(db=>mutate(db,employee,'sale',{customerType:'normal',items:[{id:roll.id,qty:1,saleMode:'roll'}]})));assert.deepEqual(s.read(),before);
+ const accepted=s.transaction(db=>mutate(db,employee,'sale',{customerType:'reseller',customer:'QC',items:[{id,qty:1,price:1000000000000}]}));assert.equal(accepted.total,1000000000000);
+ }finally{s.sql.close();}
+});
+test('Penggantian supplier ke produk archived atau sementara ditolak tanpa menutup laporan',()=>{
+ const {s,sale,id}=fixture();try{
+ s.transaction(db=>returnSale(db,employee,{saleId:sale.id,type:'refund',reason:'QC',items:[{index:0,qty:1,condition:'damaged'}]}));const row=s.read().damaged[0];
+ for(const field of ['archived','temporary']){
+ s.transaction(db=>{const p=db.products.find(p=>p.id===id);p.archived=false;p.temporary=false;p[field]=true;});const before=s.read();
+ assert.throws(()=>s.transaction(db=>manage(db,owner,'supplier-settle',{id:row.id,type:'goods'})),/Produk tujuan harus aktif/);assert.deepEqual(s.read(),before);assert.equal(s.read().damaged[0].settlement,undefined);
+ }
+ }finally{s.sql.close();}
+});
+test('Forecast bersih: parsial, tanggal retur, nota dihapus, kabel dan ranking',()=>{
+ const db={products:[{id:1,name:'Lampu',unit:'pcs',stock:3},{id:2,name:'Kabel',unit:'meter',rollLength:100,stock:0}],sales:[{id:'A',date:'2026-11-25',items:[{productId:1,qty:3,price:20000,unit:'pcs'}]},{id:'B',date:'2026-12-01',items:[{productId:2,qty:2,price:100000,unit:'roll',metersPerRoll:100}]}],returns:[{saleId:'A',date:'2026-12-01',items:[{productId:1,qty:1,price:20000,unit:'pcs'}]},{saleId:'B',date:'2026-12-01',items:[{productId:2,qty:1,price:100000,unit:'roll',metersPerRoll:100}]}]};
+ let rows=VoltMetrics.forecast(db,'2026-11-25','2026-12-01',7);assert.deepEqual(rows.map(r=>[r.p.id,r.qty,r.revenue]),[[2,100,100000],[1,2,40000]]);
+ assert.equal(VoltMetrics.forecast(db,'2026-11-25','2026-11-30',6)[0].qty,3);
+ rows=VoltMetrics.forecast(db,'2026-12-01','2026-12-01',1);assert.deepEqual(rows.map(r=>r.p.id),[2]);
+ db.sales[0].archivedAt='yes';assert.equal(VoltMetrics.forecast(db,'2026-11-25','2026-12-01',7,'pcs').length,0);
+ db.returns[1].items[0].qty=2;assert.equal(VoltMetrics.forecast(db,'2026-11-25','2026-12-01',7).length,0);
+});

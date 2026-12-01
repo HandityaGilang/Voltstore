@@ -1,0 +1,282 @@
+LAPORAN QUALITY CONTROL VOLTSTORE
+Tanggal: 1 Desember 2026 (WIB)
+Folder: D:\Projek\Voltstore
+
+KEPUTUSAN: BELUM LULUS QC MENYELURUH.
+29 tes regresi lulus. Audit tambahan: 14 lulus, 3 gagal (17 skenario).
+Total skenario otomatis: 46; lulus 43; gagal 3. Jumlah ini berbeda dari jumlah butir checklist.
+Tidak mengubah logika aplikasi selama audit. Database asli tidak dipakai. Database uji berada di logs/qc-* yang diabaikan Git.
+
+BATAS STATUS
+LULUS = bukti pengujian pada lapisan yang disebutkan, bukan sertifikasi semua perangkat.
+GAGAL = ditemukan masalah pada sebagian/seluruh syarat butir. Satu temuan bisa memengaruhi beberapa butir.
+BELUM LENGKAP = ada bagian belum dapat diuji; tidak dihitung lulus.
+Browser tool mengembalikan Local browser access is unavailable for this chat. Tidak ada klaim pengujian visual, cetak, Android, PWA terpasang, atau PC rumah.
+
+TEMUAN
+F01 / Q06 / Prioritas tinggi: harga 1e308 diterima; penjualan 2 pcs menghasilkan Infinity dan JSON menyimpan total sebagai null. Reproduksi pada DB uji. Butuh batas harga dan validasi total finite sebelum commit, termasuk quick/manual/roll.
+F02 / Q07 / Prioritas tinggi: jual produk, retur, hapus produk, terima barang pengganti supplier. Operasi sukses tetapi stok ditambahkan pada produk archived sehingga tidak tersedia di stok aktif. Butuh penolakan yang jelas atau pemilihan/pemulihan produk tujuan.
+F03 / Q08 / Prioritas sedang: forecast tetap menampilkan 3 terjual dan Rp60000 setelah retur penuh. Kode menghitung penjualan kotor, bukan bersih; label tidak menjelaskan efek retur. Ini temuan aturan/presentasi: tetapkan ranking kotor dengan penjelasan atau kurangi retur; jangan diam-diam mengubah rumus.
+
+
+1. LOGIN DAN HAK AKSES
+1.1 [LULUS] Owner dan pegawai login/logout
+  Bukti/batas: Q09, Q16; API dua role dan sesi setelah logout.
+1.2 [LULUS] Password salah ditolak jelas
+  Bukti/batas: Q09 HTTP 401; pesan login tersedia.
+1.3 [BELUM LENGKAP] Tampilkan/sembunyikan password
+  Bukti/batas: Fungsi toggle ditemukan; interaksi browser belum diuji.
+1.4 [LULUS] Password hash dan tidak muncul pada respons
+  Bukti/batas: test.mjs; operations.test.mjs; Q11.
+1.5 [LULUS] Pegawai tidak dapat memakai fungsi owner lewat API
+  Bukti/batas: Q10: 11 aksi dan 3 endpoint laporan ditolak.
+1.6 [LULUS] Harga beli supplier tidak terlihat pegawai
+  Bukti/batas: Q11 respons state dan CSV.
+1.7 [LULUS] Pegawai hanya mengubah jumlah; produk utama oleh owner
+  Bukti/batas: management.test.mjs dan Q10.
+1.8 [BELUM LENGKAP] Sesi kedaluwarsa meminta login tanpa transaksi setengah jadi
+  Bukti/batas: Restart menolak sesi lama (Q16), rollback diuji; expiry 8 jam dan alur form belum disimulasikan.
+
+2. PRODUK DAN STOK
+2.1 [LULUS] Owner tambah/edit/hapus produk
+  Bukti/batas: management.test.mjs, Q03.
+2.2 [BELUM LENGKAP] Kategori dan filter merek
+  Bukti/batas: Aturan kategori diuji; filter UI belum dijalankan di browser.
+2.3 [BELUM LENGKAP] Pencarian ratusan produk
+  Bukti/batas: 500 produk berhasil disimpan (Q17); pencarian UI belum diuji.
+2.4 [GAGAL] Harga/stok/jumlah menolak seluruh nilai tidak valid
+  Bukti/batas: Q04 lulus nilai biasa; Q06 gagal total overflow dari harga ekstrem.
+2.5 [LULUS] Perubahan stok mencatat pengguna dan waktu
+  Bukti/batas: mutate membuat activity; kasus stok dan rollback pada test.mjs/management.test.mjs.
+2.6 [LULUS] Penjualan mengurangi stok tepat
+  Bukti/batas: Q01, Q12 dan test.mjs.
+2.7 [LULUS] Transaksi gagal tidak mengubah stok
+  Bukti/batas: test.mjs dan returns.test.mjs memeriksa state sebelum/sesudah.
+2.8 [LULUS] Dua pembeli stok terakhir tidak negatif
+  Bukti/batas: Q12: satu HTTP 200, satu 400, stok akhir 0.
+2.9 [LULUS] Produk dihapus tetap dikenali nota lama
+  Bukti/batas: management.test.mjs masih dapat retur dari nota produk archived.
+2.10 [LULUS] Kabel meter/roll/pembukaan konsisten
+  Bukti/batas: test.mjs, returns.test.mjs, management.test.mjs.
+
+3. PENJUALAN DAN PEMBAYARAN
+3.1 [BELUM LENGKAP] Tambah/ubah/hapus keranjang
+  Bukti/batas: Fungsi diperiksa; klik UI belum diuji.
+3.2 [GAGAL] Total selalu jumlah kali harga
+  Bukti/batas: Q01 normal lulus; Q06 overflow menjadi null pada penyimpanan.
+3.3 [LULUS] Harga standar dan manual sesuai aturan
+  Bukti/batas: test.mjs mengabaikan harga palsu standar; returns.test.mjs harga manual.
+3.4 [BELUM LENGKAP] Nama pelanggan opsional/wajib
+  Bukti/batas: Opsional diuji management.test.mjs; validasi wajib ditemukan di source, input UI belum diuji.
+3.5 [LULUS] Cash/Transfer/QRIS tersimpan
+  Bukti/batas: management.test.mjs ketiga metode dan metode invalid.
+3.6 [LULUS] Simpan berulang tidak menggandakan transaksi
+  Bukti/batas: test.mjs idempotency HTTP; Q12 transaksi bersamaan.
+3.7 [BELUM LENGKAP] Koneksi putus saat simpan lalu retry
+  Bukti/batas: Retry ID sama lulus; jaringan putus setelah commit belum diinjeksi secara nyata, refresh tab bisa menghilangkan key di memori.
+3.8 [LULUS] Produk cepat dijual dan memberi pemberitahuan
+  Bukti/batas: Q14.
+3.9 [LULUS] Persetujuan produk cepat tidak mengulang penjualan
+  Bukti/batas: management.test.mjs menjaga nota dan stok masukan owner.
+
+4. NOTA
+4.1 [LULUS] Nomor unik setelah restart
+  Bukti/batas: changes.test.mjs: rollback, reopen, counter dan legacy.
+4.2 [LULUS] Data nota sesuai transaksi
+  Bukti/batas: test.mjs, returns.test.mjs, Q01, Q03 dan metode pembayaran.
+4.3 [BELUM LENGKAP] Cari/buka/cetak nota jelas
+  Bukti/batas: Template dan fungsi ada; pencarian browser dan hasil cetak belum diuji.
+4.4 [LULUS] Perubahan produk tidak mengubah nota lama
+  Bukti/batas: Q03 membandingkan nota lengkap sebelum/sesudah.
+4.5 [LULUS] Hapus perlu konfirmasi dan owner
+  Bukti/batas: changes.test.mjs menolak tanpa konfirmasi dan role pegawai.
+4.6 [LULUS] Hapus mengecualikan dashboard, audit tetap
+  Bukti/batas: changes.test.mjs, termasuk retur lintas periode.
+4.7 [LULUS] Hapus tidak mengubah stok diam-diam
+  Bukti/batas: changes.test.mjs stok tetap setelah archive.
+
+5. RETUR PELANGGAN
+5.1 [LULUS] Terhubung nota asal
+  Bukti/batas: returns.test.mjs dan Q01/Q13.
+5.2 [LULUS] Kumulatif tidak melebihi pembelian
+  Bukti/batas: returns.test.mjs menolak pengembalian berlebih.
+5.3 [LULUS] Harga mengikuti nota
+  Bukti/batas: returns.test.mjs harga manual Rp25000.
+5.4 [LULUS] Sebagian/seluruh retur dihitung
+  Bukti/batas: returns.test.mjs, management.test.mjs serta Q01/Q02/Q13 menghabiskan 3 unit.
+5.5 [LULUS] Uang dan tukar tercatat berbeda
+  Bukti/batas: returns.test.mjs refund/exchange.
+5.6 [LULUS] Tukar menghitung selisih dan stok pengganti
+  Bukti/batas: returns.test.mjs termasuk rollback stok tidak cukup.
+5.7 [LULUS] Retur tidak kembali stok jual
+  Bukti/batas: Q01 dan returns.test.mjs.
+5.8 [LULUS] Barang retur masuk laporan supplier
+  Bukti/batas: Q01/Q02 serta semua kondisi di changes.test.mjs.
+5.9 [LULUS] Permintaan retur berulang tidak ganda
+  Bukti/batas: Q13 dua permintaan HTTP dengan key sama.
+
+6. RETUR SUPPLIER
+6.1 [BELUM LENGKAP] Pengelompokan supplier asal
+  Bukti/batas: Asal supplier diuji returns.test.mjs; fungsi damagedGroups diperiksa, tampilan belum diuji.
+6.2 [BELUM LENGKAP] Supplier kosong tetap terlihat
+  Bukti/batas: Fallback Belum ditentukan tersedia pada source; browser belum diuji.
+6.3 [BELUM LENGKAP] Nota dan bukti retur dapat dibuka
+  Bukti/batas: Relasi tersimpan; tombol/hasil pop-up belum diuji.
+6.4 [GAGAL] Penggantian barang menambah stok yang dapat digunakan sekali
+  Bukti/batas: Q02 lulus produk aktif; Q07 gagal produk archived, stok tersembunyi.
+6.5 [LULUS] Kredit bukan uang masuk/omzet
+  Bukti/batas: Q01 dan changes.test.mjs.
+6.6 [LULUS] Input nominal kredit
+  Bukti/batas: management.test.mjs dan Q01; nilai nol ditolak.
+6.7 [LULUS] Pemakaian sebagian mengurangi saldo
+  Bukti/batas: Q01: 15000 - 10000 = 5000.
+6.8 [LULUS] Pemakaian berlebih ditolak
+  Bukti/batas: changes.test.mjs termasuk rollback dan retry.
+6.9 [LULUS] Pengguna/waktu/referensi tersimpan
+  Bukti/batas: Q01 dan changes.test.mjs; settlement.uses menyimpan at, by, reference.
+
+7. DASHBOARD DAN LAPORAN
+7.1 [GAGAL] Semua angka sesuai sumber
+  Bukti/batas: Perhitungan normal lulus; Q06 total ekstrem null dan Q08 forecast belum memperhitungkan retur.
+7.2 [LULUS] Omzet/retur/penjualan bersih/laba dibedakan
+  Bukti/batas: client.js memakai Penjualan bersih; bantuan menyatakan bukan laba/kas.
+7.3 [LULUS] Tidak menyebut omzet dikurangi retur sebagai laba
+  Bukti/batas: Tidak ada metrik laba di dashboard aktif; ini bukan pengujian fitur laba/HPP karena fitur tersebut belum ada.
+7.4 [LULUS] Retur minggu depan masuk tanggal retur
+  Bukti/batas: changes.test.mjs lintas minggu/bulan.
+7.5 [LULUS] Hapus tidak mengurangi retur dua kali
+  Bukti/batas: changes.test.mjs nota pengganti dan supplier tetap terpisah.
+7.6 [BELUM LENGKAP] Grafik mengikuti klik kotak dan periode
+  Bukti/batas: Rumus diuji; klik dan pergantian visual belum diuji.
+7.7 [BELUM LENGKAP] Rentang 7/14/30 dan bulan/tahun
+  Bukti/batas: 7/14 serta pergantian bulan diuji; 365 diuji Q17. Semua batas kalender belum diuji.
+7.8 [GAGAL] Produk terlaris sesuai retur/penghapusan
+  Bukti/batas: Q08 masih 3 unit/Rp60000 setelah retur penuh. Nota archived sudah difilter. Perlu keputusan apakah ranking kotor atau bersih.
+7.9 [BELUM LENGKAP] Tombol bantuan arti dan rumus
+  Bukti/batas: Teks bantuan ditemukan; klik belum diuji.
+7.10 [BELUM LENGKAP] Tampilan kosong benar
+  Bukti/batas: Database kosong diuji; dashboard kosong belum dirender dalam browser.
+
+8. ABSENSI
+8.1 [LULUS] Hari/tanggal/jam server
+  Bukti/batas: operations.test.mjs WIB dan pergantian hari; changes.test.mjs jam server monotonic.
+8.2 [LULUS] Bebas memilih toko
+  Bukti/batas: operations.test.mjs cabang dipilih saat masuk, bukan akun.
+8.3 [BELUM LENGKAP] Klik masuk membuka pilihan toko
+  Bukti/batas: Source tersedia; pop-up belum diuji.
+8.4 [BELUM LENGKAP] Tombol menjadi keluar
+  Bukti/batas: Aturan API diuji; perubahan tombol belum diuji.
+8.5 [LULUS] Keluar sebelum masuk ditolak
+  Bukti/batas: operations.test.mjs API dan unit.
+8.6 [LULUS] Klik berulang tidak ganda
+  Bukti/batas: operations.test.mjs permintaan bersamaan.
+8.7 [LULUS] Izin alasan dan benturan masuk
+  Bukti/batas: operations.test.mjs.
+8.8 [LULUS] Lembur sesuai ketentuan
+  Bukti/batas: operations.test.mjs sebelum/sesudah keluar dan retry.
+8.9 [LULUS] Laporan harian sesuai pegawai
+  Bukti/batas: operations.test.mjs Hadir/Belum absen.
+8.10 [BELUM LENGKAP] Pergantian hari dan batas shift jelas
+  Bukti/batas: Batas satu hari diuji; pemberitahuan batasan kepada pengguna di UI belum diverifikasi.
+
+9. PEMBERITAHUAN DAN SINKRONISASI
+9.1 [BELUM LENGKAP] Transaksi tampil di owner tanpa refresh
+  Bukti/batas: Revisi HTTP dan scheduler VM lulus; dua browser nyata belum diuji.
+9.2 [BELUM LENGKAP] Badge merah sesuai jumlah
+  Bukti/batas: Q14 hitungan API lulus; tampilan badge belum diuji.
+9.3 [LULUS] Selesai/hapus bertahan setelah login ulang
+  Bukti/batas: Q14 kemudian Q16 restart+login, seluruh db dibandingkan.
+9.4 [LULUS] Hapus pemberitahuan tidak hapus nota/produk
+  Bukti/batas: Q14 dan changes.test.mjs.
+9.5 [LULUS] Suara hanya pemberitahuan baru
+  Bukti/batas: changes.test.mjs audio mock dan gesture; bunyi speaker nyata belum dinilai.
+9.6 [LULUS] Refresh tidak mengulang suara
+  Bukti/batas: changes.test.mjs tracker dedup.
+9.7 [LULUS] Auto-refresh tidak menghapus form/keranjang
+  Bukti/batas: changes.test.mjs scheduler menunda refresh ketika form/modal; browser nyata masih perlu.
+9.8 [LULUS] Status koneksi putus/pulih
+  Bukti/batas: changes.test.mjs fail/stale/reconnect dalam VM, bukan internet rumah.
+9.9 [LULUS] Jam offline tidak dianggap bukti online
+  Bukti/batas: presence.js terpisah status disconnected; deterministic stale 10 detik diuji.
+
+10. CSV DAN DATA
+10.1 [BELUM LENGKAP] CSV terbuka dengan kolom/karakter benar
+  Bukti/batas: Encoding BOM, quote dan parse diuji; belum dibuka pada Excel aktual.
+10.2 [LULUS] Download-import mempertahankan kolom didukung
+  Bukti/batas: management.test.mjs roundtrip, nama karakter khusus, roll.
+10.3 [LULUS] CSV salah/duplikat ditolak jelas
+  Bukti/batas: Q05 dan management.test.mjs.
+10.4 [LULUS] Import gagal tidak parsial
+  Bukti/batas: Q05 membandingkan keseluruhan state.
+10.5 [LULUS] Formula CSV dinetralisasi
+  Bukti/batas: operations.test.mjs prefix apostrof; eksekusi Excel nyata belum diuji.
+10.6 [LULUS] Harga beli tidak bocor ekspor pegawai
+  Bukti/batas: Q11.
+10.7 [BELUM LENGKAP] Data asli tidak ikut GitHub/paket preview
+  Bukti/batas: git ls-files tidak menampilkan DB/.env; .gitignore tersedia. Riwayat Git, token tertanam dan seluruh isi arsip belum diaudit.
+
+11. ANDROID DAN PWA
+11.1 [BELUM LENGKAP] Ikon dan label semua menu
+  Bukti/batas: Aset HTTP lulus; keterbacaan visual belum diuji.
+11.2 [BELUM LENGKAP] Tombol mudah disentuh/teks terbaca
+  Bukti/batas: Perlu Android fisik.
+11.3 [BELUM LENGKAP] Layar kecil tidak terpotong
+  Bukti/batas: Perlu browser responsive/Android.
+11.4 [BELUM LENGKAP] Keyboard tidak menutup isian/simpan
+  Bukti/batas: Perlu Android fisik.
+11.5 [BELUM LENGKAP] Pop-up bergulir dan dapat ditutup
+  Bukti/batas: Perlu interaksi browser.
+11.6 [BELUM LENGKAP] Informasi tidak hanya warna
+  Bukti/batas: Label status tersedia di source; audit visual/accessibility menyeluruh belum dilakukan.
+11.7 [BELUM LENGKAP] Animasi smooth dan reduced motion
+  Bukti/batas: CSS reduced-motion ada; FPS dan pengaturan perangkat belum diuji.
+11.8 [BELUM LENGKAP] PWA dapat dipasang dan dibuka
+  Bukti/batas: Manifest/ikon/SW HTTP lulus; instalasi nyata belum diuji.
+11.9 [BELUM LENGKAP] Offline jelas dan tidak mengaku sukses
+  Bukti/batas: Halaman offline serta penanganan error ada; jaringan perangkat belum diputus saat transaksi.
+11.10 [BELUM LENGKAP] Pembaruan tanpa pasang ulang
+  Bukti/batas: Network-first dan no-store ditemukan; upgrade PWA nyata belum diuji.
+
+12. SERVER DAN PEMULIHAN
+12.1 [LULUS] Start aplikasi asli tanpa demo
+  Bukti/batas: test.mjs startup server entry npm start: simple UI, demo script 404, password demo tidak ada di simple.js.
+12.2 [LULUS] Restart mempertahankan akun dan data
+  Bukti/batas: Q16 database dibandingkan penuh, login berhasil.
+12.3 [BELUM LENGKAP] Domain/Cloudflare dari luar rumah
+  Bukti/batas: Komputer ini bukan server; endpoint produksi tidak diubah/diuji.
+12.4 [BELUM LENGKAP] PC server tidak sleep
+  Bukti/batas: Tidak dapat memeriksa komputer rumah dari sesi ini.
+12.5 [BELUM LENGKAP] Restart PC menjalankan aplikasi/tunnel
+  Bukti/batas: Yang diuji restart proses saja; reboot PC/tunnel belum diuji.
+12.6 [BELUM LENGKAP] Backup dan salinan perangkat lain
+  Bukti/batas: Q15 backup lokal lulus; perangkat lain belum tersedia.
+12.7 [LULUS] Backup dapat dibuka/dipulihkan pada DB uji
+  Bukti/batas: Q15 integrity_check, akun diverifikasi, transaksi/retur/jumlah produk cocok; boot aplikasi dari salinan pada PC lain belum diuji.
+12.8 [BELUM LENGKAP] Git update tidak menimpa data/config
+  Bukti/batas: Pola ignore diperiksa; belum melakukan pull pada PC server.
+12.9 [BELUM LENGKAP] Prosedur rollback versi
+  Bukti/batas: Belum diuji rollback rilis dan kompatibilitas database.
+12.10 [BELUM LENGKAP] Beban realistis dan pengguna bersamaan
+  Bukti/batas: Q17 500 produk/1000 nota lokal dan Q12 dua request; bukan uji puluhan pengguna, internet rumah, atau soak test.
+
+RINGKASAN BUTIR CHECKLIST
+{"L":64,"G":5,"B":39}
+L=Lulus; G=Gagal; B=Belum lengkap.
+
+SKENARIO HITUNGAN WAJIB
+Q01 lulus: stok 10 -> jual 3 -> stok 7 / omzet 60000 -> retur 1 -> stok tetap 7 / pengembalian 20000 / penjualan bersih 40000 -> kredit supplier 15000 -> pakai 10000 -> sisa 5000. Reopen database mempertahankan seluruh data.
+Q02 penggantian barang terpisah menambah stok dari 7 menjadi 8 hanya sekali.
+
+BEBAN LOKAL
+500 produk + 1000 transaksi: 6064 ms; read + grafik 365 hari: 13 ms. Bukan benchmark PC rumah/Android.
+
+BUKTI DAN CARA ULANG
+npm.cmd test : 29 tes regresi; log QC-REGRESI.txt.
+node qc-audit.mjs : 17 skenario audit; output QC-HASIL.json. Script audit merekam status gagal dalam JSON, bukan exit code; periksa results[].status.
+qc-audit.mjs memakai port 18795 dan database logs/qc-<timestamp>; tidak menjalankan server toko.
+
+LANGKAH SEBELUM RELEASE
+1. Perbaiki F01 dan F02, sepakati/perjelas F03, lalu ulangi regresi dan audit.
+2. Uji setiap butir BELUM LENGKAP di browser/Android dan PC server sebenarnya.
+3. Uji backup di perangkat lain, pemulihan aplikasi, pull versi baru, dan rollback.
+4. Baru nyatakan siap operasional setelah tidak ada masalah uang, stok, kehilangan data, atau kebocoran akses serta hasil perangkat nyata lulus.

@@ -1,0 +1,54 @@
+
+> test
+> node --test test.mjs operations.test.mjs returns.test.mjs management.test.mjs changes.test.mjs
+
+(node:22240) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Kredit supplier tidak menjadi kas/stok; pemakaian parsial, batas, akses dan retry (27.0533ms)
+✔ Hapus nota mengurangi laporan tanpa pengurangan retur ganda dan riwayat tetap ada (3.0406ms)
+✔ Grafik lintas bulan, retur minggu berikutnya, nilai negatif, tanggal WIB dan stok tidak direkayasa (2.484ms)
+✔ Retur kabel roll utuh dan terbuka masuk supplier dalam meter tanpa restock (5.2917ms)
+✔ Nomor sederhana tetap unik setelah arsip, rollback, dan pembukaan ulang database (32.5392ms)
+✔ Nomor lama tidak diubah dan nomor besar tidak terpotong (0.5416ms)
+✔ Suara hanya pemberitahuan baru; simpan, tombol, pemuatan ulang data dan toggle tetap senyap (9.3627ms)
+✔ Hapus nota lintas periode mengecualikan retur terkait, bukan nota pengganti atau catatan supplier (0.4214ms)
+✔ Sinkronisasi otomatis mendeteksi perubahan, menunda form, dan pulih setelah koneksi gagal (2.3905ms)
+✔ Revisi sinkronisasi hanya berubah setelah transaksi berhasil (3.0204ms)
+✔ Notification dismissal preserves transactions and stock (3.1563ms)
+✔ Server clock detects stale connection and recovers (2.1647ms)
+✔ Batas uang berlaku pada produk, supplier, harga manual, quick, roll dan total; rollback utuh (4.5497ms)
+✔ Penggantian supplier ke produk archived atau sementara ditolak tanpa menutup laporan (3.2902ms)
+✔ Forecast bersih: parsial, tanggal retur, nota dihapus, kabel dan ranking (0.5024ms)
+(node:21572) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Akses produk/kategori dibatasi, penyesuaian dan nama pelanggan tetap tersedia (22.8202ms)
+✔ CSV stok roundtrip, SKU baru, stok akhir, rollback seluruh file dan akses (6.8472ms)
+✔ CSV kabel mempertahankan gulungan terbuka dan pengurangan roll tidak negatif (3.7797ms)
+✔ Retur supplier potongan pembelian atau barang, owner saja dan pengulangan aman (6.843ms)
+✔ Metode pembayaran tersimpan dan nilai di luar pilihan ditolak (3.3969ms)
+✔ Produk cepat: penjualan atomik, penolakan, persetujuan dan histori tetap utuh (6.5498ms)
+(node:22232) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Database kosong, akun hanya owner, hash tidak bocor, username unik (141.2514ms)
+✔ Absensi atomik: WIB, masuk/izin eksklusif, keluar sesudah masuk, retry aman (50.7289ms)
+✔ Laporan harian memasukkan belum absen, ekspor rapi dan netralisasi formula (85.5052ms)
+✔ HTTP akun, hak akses, absensi, CSV, stok bersama dan backup saat server hidup (383.658ms)
+(node:24712) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Retur memakai harga nota, batas kumulatif, rusak tidak masuk stok (21.4893ms)
+✔ Tukar atomik, selisih, dan semua barang retur ditahan untuk supplier (6.792ms)
+✔ Kabel meter retur tidak kembali ke stok jual; indeks duplikat ditolak (3.433ms)
+✔ Supplier pada nota dan barang rusak tetap mengikuti asal saat produk berubah (3.8364ms)
+(node:16448) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Password disimpan sebagai hash dan diverifikasi (109.7409ms)
+✔ Stok roll, rollback transaksi gagal, hak akses, harga dan cabang (31.5126ms)
+✔ HTTP login, pembatasan API dan idempotensi penjualan (332.2904ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 766.72

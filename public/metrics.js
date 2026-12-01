@@ -2,6 +2,13 @@
 globalThis.VoltMetrics={
  activeSales(db){return db.sales.filter(s=>!s.archivedAt);},
  activeReturns(db){const removed=new Set(db.sales.filter(s=>s.archivedAt).map(s=>s.id));return (db.returns||[]).filter(r=>!removed.has(r.saleId));},
+ forecast(db,from,to,days,unit='Semua'){
+  const totals=new Map(db.products.filter(p=>!p.archived&&!p.temporary).map(p=>[p.id,{p,qty:0,revenue:0}]));
+  const add=(item,sign)=>{const row=totals.get(item.productId);if(!row)return;row.qty+=sign*item.qty*(item.unit==='roll'&&row.p.unit==='meter'?(item.metersPerRoll||row.p.rollLength):1);row.revenue+=sign*item.qty*item.price;};
+  for(const sale of this.activeSales(db))if(sale.date>=from&&sale.date<=to)for(const item of sale.items)add(item,1);
+  for(const ret of this.activeReturns(db))if(ret.date>=from&&ret.date<=to)for(const item of ret.items)add(item,-1);
+  return [...totals.values()].map(r=>({...r,qty:Math.round(r.qty*1000)/1000,revenue:Math.round(r.revenue*100)/100,average:r.qty/days})).filter(r=>r.qty>0&&r.revenue>0&&(unit==='Semua'||r.p.unit===unit)).sort((a,b)=>b.revenue-a.revenue||b.qty-a.qty||String(a.p.id).localeCompare(String(b.p.id))).slice(0,10);
+ },
  dateAt(value){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date(value));},
  series(db,today,count){
   const snapshots=[...(db.inventorySnapshots||[])].sort((a,b)=>a.date.localeCompare(b.date));

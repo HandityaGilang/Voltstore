@@ -1,4 +1,4 @@
-import {mutate,cable} from './store.mjs';
+import {mutate,cable,validMoney} from './store.mjs';
 import {randomUUID} from 'node:crypto';
 const check=(v,m)=>{if(!v)throw Error(m);};
 export function manage(db,user,action,b){
@@ -21,7 +21,7 @@ export function manage(db,user,action,b){
   settlement.uses??=[];
   if(settlement.uses.some(u=>u.id===b.requestId))return {ok:true};
   const used=settlement.uses.reduce((n,u)=>n+u.amount,0);
-  check(typeof b.amount==='number'&&Number.isFinite(b.amount)&&b.amount>0&&Math.abs(Math.round(b.amount*100)-b.amount*100)<1e-7&&b.amount<=Math.round((settlement.amount-used)*100)/100,'Nominal melebihi sisa kredit atau tidak valid');
+  check(validMoney(b.amount,0.01)&&Math.abs(Math.round(b.amount*100)-b.amount*100)<1e-7&&b.amount<=Math.round((settlement.amount-used)*100)/100,'Nominal melebihi sisa kredit atau tidak valid');
   check(typeof b.reference==='string'&&b.reference.trim()&&b.reference.length<=150,'Nomor nota pembelian supplier wajib, maksimal 150 karakter');
   settlement.uses.push({id:b.requestId,amount:b.amount,reference:b.reference.trim(),at:new Date().toISOString(),by:user.name});
  }else if(action==='product-delete'){
@@ -45,6 +45,7 @@ export function manage(db,user,action,b){
   if(b.type==='credit')check(typeof b.amount==='number'&&Number.isFinite(b.amount)&&b.amount>0&&Math.abs(Math.round(b.amount*100)-b.amount*100)<1e-7,'Nominal potongan harus lebih dari nol, maksimal 2 desimal');
   else{
    const p=db.products.find(p=>p.id===row.productId);check(p,'Produk tidak ditemukan');
+   check(!p.archived&&!p.temporary,'Penggantian barang belum dicatat: produk sudah dihapus atau belum disetujui. Produk tujuan harus aktif di stok utama.');
    if(cable(p)){let remaining=row.qty;while(remaining>0){const length=Math.min(remaining,p.rollLength);p.openedRolls.push({id:'SUP-'+randomUUID(),remaining:length});remaining=Math.round((remaining-length)*1000)/1000;}p.stock=Math.round((p.sealedRolls*p.rollLength+p.openedRolls.reduce((n,r)=>n+r.remaining,0))*1000)/1000;}
    else p.stock+=row.qty;
   }
