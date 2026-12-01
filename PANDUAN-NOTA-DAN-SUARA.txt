@@ -19,7 +19,7 @@ Folder utama: D:\Projek\Voltstore
    Bunyi hanya untuk item baru di menu Pemberitahuan owner (produk sementara
    menunggu persetujuan). Tombol, simpan transaksi, perubahan stok, pesan sukses,
    peringatan umum, dan tombol aktif/mati suara tidak membunyikan suara.
-   Sistem memeriksa setiap 30 detik selama aplikasi owner terbuka/terlihat.
+   Sistem memeriksa setiap 2 detik selama aplikasi owner terbuka/terlihat.
    Pemberitahuan yang sama tidak berbunyi berulang selama sesi. Saat masuk pertama,
    daftar yang sudah ada dianggap sebagai daftar awal dan tidak dibunyikan.
    Tombol Suara: aktif/mati ada di bagian atas, dekat Keluar.
@@ -43,7 +43,7 @@ ke folder aplikasi server. Gabungkan folder public, jangan menghapus folder lama
 Jalankan npm.cmd start lagi. Folder data dan backups harus dipertahankan.
 
 VALIDASI
-25 pengujian lulus, mencakup nomor unik, restart, arsip, rollback, referensi retur,
+27 pengujian lulus, mencakup nomor unik, restart, arsip, rollback, referensi retur,
 pengiriman ulang penjualan, aset audio HTTP, kontrol bisu, dan kegagalan audio.
 SHA256 aset cocok dengan WAV asli pengguna.
 
@@ -56,3 +56,15 @@ Stok fisik dan laporan barang ke supplier tidak berubah otomatis. Nota dan bukti
 retur tetap tersimpan untuk penelusuran. Nota yang dihapus tidak bisa diretur lagi.
 Aturan ini juga berlaku untuk nota yang sebelumnya ditandai diarsipkan.
 Bagian atas beranda pegawai kini hanya menampilkan nama dalam header kecil.
+
+SINKRONISASI OTOMATIS ANTAR AKUN
+Sebelumnya, owner perlu refresh karena tampilan hanya mengambil data saat dibuka.
+Sekarang aplikasi memeriksa perubahan server setiap 2 detik ketika terlihat.
+Jika ada perubahan, daftar nota, dashboard, stok, dan laporan diperbarui otomatis.
+Data lengkap hanya diminta saat revisi berubah; pemeriksaan rutin sangat kecil.
+Pembaruan tampilan ditunda selama nota/modal dibuka, sedang mengetik, proses simpan,
+atau berada di halaman pengisian Penjualan/Pegawai, agar isian tidak terhapus.
+Setelah kembali ke halaman laporan dan menutup modal, pembaruan dilanjutkan.
+Koneksi gagal akan dicoba lagi; halaman yang sedang tampil tetap dipertahankan.
+Suara tetap khusus pemberitahuan produk baru, bukan setiap nota masuk.
+Restart server dan refresh browser/PWA sekali setelah memasang pembaruan ini.

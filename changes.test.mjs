@@ -88,3 +88,26 @@ test('Hapus nota lintas periode mengecualikan retur terkait, bukan nota penggant
  const rows=VoltMetrics.series(db,'2026-11-08',14);assert.equal(rows.reduce((n,r)=>n+r.net,0),120);assert.equal(rows.at(-1).credit,0);assert.equal(rows.at(-1).supplierReturns,1);
  db.sales[1].archivedAt='yes';assert.equal(VoltMetrics.series(db,'2026-11-08',14).reduce((n,r)=>n+r.net,0),0);
 });
+
+
+test('Sinkronisasi otomatis mendeteksi perubahan, menunda form, dan pulih setelah koneksi gagal',async()=>{
+ const {readFileSync}=await import('node:fs');const {runInNewContext}=await import('node:vm');
+ let checks=0,refreshes=0,revision=1,failure=false,editing=false;
+ const modal={innerHTML:''};const listeners={};
+ const context={signedIn:{id:'owner'},busy:false,page:'Laporan Penjualan',refreshGeneration:0,serverRevision:1,serverToday:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date()),Date,Intl,
+ document:{hidden:false,activeElement:{matches:()=>editing},getElementById:()=>modal,addEventListener:(e,f)=>listeners[e]=f},window:{addEventListener:(e,f)=>listeners[e]=f},setInterval:(fn,ms)=>assert.equal(ms,2000),
+ api:async()=>{checks++;if(failure)throw Error('offline');return {revision};},refresh:async options=>{assert.equal(options.background,true);refreshes++;context.serverRevision=revision;}};
+ runInNewContext(readFileSync(new URL('./public/sync.js',import.meta.url),'utf8'),context);
+ await context.syncLatest();assert.equal(checks,1);assert.equal(refreshes,0);
+ revision=2;await context.syncLatest();assert.equal(refreshes,1);
+ modal.innerHTML='<form>Isian belum tersimpan</form>';revision=3;await context.syncLatest();assert.equal(refreshes,1);assert.equal(checks,2);
+ modal.innerHTML='';editing=true;await context.syncLatest();assert.equal(checks,2);
+ editing=false;context.page='Penjualan';await context.syncLatest();assert.equal(checks,2);
+ context.page='Dashboard';failure=true;await context.syncLatest();assert.equal(refreshes,1);
+ failure=false;await context.syncLatest();assert.equal(refreshes,2);
+ context.api=async()=>{modal.innerHTML='Nota sedang dibuka';return {revision:4};};await context.syncLatest();assert.equal(refreshes,2);
+ modal.innerHTML='';context.document.hidden=true;await context.syncLatest();assert.equal(refreshes,2);
+});
+test('Revisi sinkronisasi hanya berubah setelah transaksi berhasil',()=>{
+ const s=openStore(':memory:');try{const before=s.revision;assert.throws(()=>s.transaction(()=>{throw Error('gagal');}));assert.equal(s.revision,before);s.transaction(db=>{db.categories=['Baru'];});assert.ok(s.revision>before);}finally{s.sql.close();}
+});

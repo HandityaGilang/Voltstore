@@ -51,14 +51,3 @@ function receiveReviewNotifications(state){
  const fresh=trackReviewNotifications(state);
  if(fresh.length){toast(fresh.length+' produk baru menunggu persetujuan di Pemberitahuan');notificationSound.play();}
 }
-let checkingNotifications=false;
-setInterval(async()=>{
- if(checkingNotifications||document.hidden||!signedIn||signedIn.role!=='owner'||busy)return;
- checkingNotifications=true;
- try{
-  const state=await api('state');
-  if(state.user.id!==signedIn?.id)return;
-  receiveReviewNotifications(state);db.reviewProducts=state.db.reviewProducts||[];
-  renderNav();
- }catch{}finally{checkingNotifications=false;}
-},30000);

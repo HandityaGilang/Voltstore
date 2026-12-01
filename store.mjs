@@ -12,10 +12,11 @@ export function openStore(file) {
  CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY, user_id TEXT NOT NULL, result TEXT NOT NULL);`);
  if(!sql.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='created_date'))sql.exec("ALTER TABLE users ADD COLUMN created_date TEXT NOT NULL DEFAULT '0000-01-01'");
  if(!sql.prepare('SELECT id FROM state').get()) sql.prepare('INSERT INTO state VALUES(1,?)').run(JSON.stringify({products:[],sales:[],activities:[]}));
+ let revision=0;
  const read=()=>JSON.parse(sql.prepare('SELECT json FROM state WHERE id=1').get().json);
- function transaction(fn) {sql.exec('BEGIN IMMEDIATE');try{const db=read(),result=fn(db);recordInventorySnapshot(db);sql.prepare('UPDATE state SET json=? WHERE id=1').run(JSON.stringify(db));sql.exec('COMMIT');return result;}catch(e){sql.exec('ROLLBACK');throw e;}}
+ function transaction(fn) {sql.exec('BEGIN IMMEDIATE');try{const db=read(),result=fn(db);recordInventorySnapshot(db);sql.prepare('UPDATE state SET json=? WHERE id=1').run(JSON.stringify(db));sql.exec('COMMIT');revision++;return result;}catch(e){sql.exec('ROLLBACK');throw e;}}
  transaction(()=>{}); // Start recording from today without inventing past inventory.
- return {sql,read,transaction};
+ return {sql,read,transaction,get revision(){return revision;}};
 }
 export const cable=p=>p.cat==='Kabel'&&p.unit==='meter'&&p.rollLength>0;
 const round=n=>Math.round(n*1000)/1000;

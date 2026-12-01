@@ -3,7 +3,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {returnSale} from './returns.mjs';
 import {manage} from './management.mjs';
-import {openStore,passwordHash,mutate} from './store.mjs';
+import {openStore,passwordHash,mutate,nextDocumentId} from './store.mjs';
 process.env.DB_PATH=join(mkdtempSync(join(tmpdir(),'voltstore-preview-')),'preview.sqlite');
 process.env.PORT=process.env.PORT||'8789';
 const store=openStore(process.env.DB_PATH);
@@ -37,10 +37,10 @@ store.transaction(db=>{
  }
  db.sales=[];db.attendance=[];db.activities=[];
  for(let day=6;day>=0;day--){const d=new Date();d.setDate(d.getDate()-day);const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(d);
- for(let i=0;i<3;i++){const p=db.products[1+(day+i)%3],qty=1+(day+i)%5;db.sales.unshift({id:'DEMO-'+day+'-'+i,date,time:(9+i)+':30:00',branch:null,employeeId:'demo-'+(i+1),employee:['Andi Pratama','Budi Santoso','Siti Rahma'][i],customerType:'Pelanggan Biasa',customer:'Pelanggan contoh',payment:'Tunai',items:[{productId:p.id,name:p.name,qty,unit:p.unit,price:p.price}],total:qty*p.price});
+ for(let i=0;i<3;i++){const p=db.products[1+(day+i)%3],qty=1+(day+i)%5;db.sales.unshift({id:nextDocumentId(db,'VS'),date,time:(9+i)+':30:00',branch:null,employeeId:'demo-'+(i+1),employee:['Andi Pratama','Budi Santoso','Siti Rahma'][i],customerType:'Pelanggan Biasa',customer:'Pelanggan contoh',payment:'Tunai',items:[{productId:p.id,name:p.name,qty,unit:p.unit,price:p.price}],total:qty*p.price});
  const leave=day===0&&i===2;const entered=new Date(date+'T08:00:00+07:00');db.attendance.push({id:'ABS-'+day+'-'+i,userId:'demo-'+(i+1),employee:['Andi Pratama','Budi Santoso','Siti Rahma'][i],date,branch:i,status:leave?'Izin':'Hadir',reason:leave?'Keperluan keluarga (contoh)':'',in:leave?null:entered.toISOString(),inTime:leave?null:'08:00:00',out:!leave&&day>0?new Date(date+'T17:00:00+07:00').toISOString():null,outTime:!leave&&day>0?'17:00:00':null});}}
  const owner={id:'owner',name:'Owner Preview',role:'owner'};
- for(const [id,qty,type,amount] of [[2,2,null,0],[3,2,'money',30000],[4,1,'goods',0]]){
+ for(const [id,qty,type,amount] of [[2,2,null,0],[3,2,'credit',30000],[4,1,'goods',0]]){
   const sale=mutate(db,owner,'sale',{customerType:'normal',customer:'Pelanggan retur contoh',items:[{id,qty}]});
   returnSale(db,owner,{saleId:sale.id,type:'refund',reason:'Contoh barang rusak dari pelanggan',items:[{index:0,qty,condition:'damaged'}]});
   if(type)manage(db,owner,'supplier-settle',{id:db.damaged.at(-1).id,type,amount});

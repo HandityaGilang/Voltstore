@@ -24,18 +24,23 @@ test('Stok roll, rollback transaksi gagal, hak akses, harga dan cabang',()=>{
 test('HTTP login, pembatasan API dan idempotensi penjualan',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'voltstore-http-')),file=join(dir,'db.sqlite'),db=openStore(file);
  db.sql.prepare('INSERT INTO users(id,username,name,hash,role,branch) VALUES(?,?,?,?,?,?)').run('e','andi','Andi',passwordHash('password-testing-123'),'employee',1);
+ db.sql.prepare('INSERT INTO users(id,username,name,hash,role,branch) VALUES(?,?,?,?,?,?)').run('o','owner','Owner',passwordHash('owner-test-123'),'owner',-1);
  db.transaction(state=>mutate(state,{name:'Owner',role:'owner',branch:0},'product',{name:'Lampu',sku:'LED-1',cat:'Lampu',unit:'pcs',price:25000,stock:5,min:1}));const id=db.read().products[0].id;db.sql.close();
  const child=spawn(process.execPath,['server.mjs'],{cwd:new URL('.',import.meta.url),env:{...process.env,DB_PATH:file,PORT:'18789'},stdio:['ignore','pipe','pipe']});
  try{
   await new Promise((resolve,reject)=>{child.stdout.once('data',resolve);child.once('error',reject);child.once('exit',code=>reject(Error('Server exited '+code)));});
   const call=(path,data,cookie,key)=>fetch('http://127.0.0.1:18789/api/'+path,{method:data?'POST':'GET',headers:{'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{}),...(key?{'Idempotency-Key':key}:{})},body:data?JSON.stringify(data):undefined});
-  assert.equal((await call('state')).status,401);
+  assert.equal((await call('state')).status,401);assert.equal((await call('updates')).status,401);
+  const ownerLogin=await call('login',{username:'owner',password:'owner-test-123'}),ownerCookie=ownerLogin.headers.get('set-cookie').split(';')[0];
+  const beforeUpdate=await(await call('updates',null,ownerCookie)).json();
   const audio=await fetch('http://127.0.0.1:18789/assets/sounds/volt-notification-marimba.wav');assert.equal(audio.status,200);assert.equal(audio.headers.get('content-type'),'audio/wav');assert.equal(Buffer.from(await audio.arrayBuffer()).subarray(0,4).toString(),'RIFF');
   const login=await call('login',{username:'andi',password:'password-testing-123'});assert.equal(login.status,200);const cookie=login.headers.get('set-cookie').split(';')[0];
   assert.equal((await call('product',{name:'Tidak boleh'},cookie)).status,400);
   const payload={customerType:'normal',branch:0,items:[{id,qty:2,price:1}]};
   const first=await(await call('sale',payload,cookie,'test-idempotency-123')).json();const second=await(await call('sale',payload,cookie,'test-idempotency-123')).json();assert.equal(first.id,second.id);assert.equal(first.total,50000);assert.equal(first.branch,null);
   const state=await(await call('state',null,cookie)).json();assert.equal(state.db.products[0].stock,3);assert.equal(state.db.sales.length,1);
+  const afterUpdate=await(await call('updates',null,ownerCookie)).json();assert.ok(afterUpdate.revision>beforeUpdate.revision);
+  const ownerState=await(await call('state',null,ownerCookie)).json();assert.equal(ownerState.revision,afterUpdate.revision);assert.equal(ownerState.db.sales[0].id,first.id);assert.equal(ownerState.db.products[0].stock,3);
   await call('logout',{},cookie);assert.equal((await call('state',null,cookie)).status,401);
  }finally{const done=once(child,'exit');child.kill();await done;rmSync(dir,{recursive:true,force:true});}
 });

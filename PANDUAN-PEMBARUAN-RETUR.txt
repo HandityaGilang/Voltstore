@@ -79,5 +79,5 @@ Perubahan aturan berlaku untuk retur baru. Cocokkan stok fisik dahulu bila
 ada retur lama yang perlu dipisahkan; ini menghindari pengurangan stok ganda.
 
 VALIDASI
-25 pengujian backend/kalkulasi lulus, ditambah pengujian browser untuk pilihan
+27 pengujian backend/kalkulasi lulus, ditambah pengujian browser untuk pilihan
 periode/grafik, penjelasan, kredit parsial, dan arsip nota yang terhubung ke retur.
