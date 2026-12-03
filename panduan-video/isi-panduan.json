@@ -1,0 +1,786 @@
+{
+  "employee": [
+    {
+      "title": "Mulai menggunakan VoltStore",
+      "path": "Aplikasi / halaman masuk",
+      "buttons": [
+        "Buka aplikasi",
+        "Masuk",
+        "Tampilkan password"
+      ],
+      "steps": [
+        "Buka PWA atau app.voltstore.my.id. Gunakan akun pribadi yang diberikan owner.",
+        "Isi username dan password, lalu tekan Masuk. Jangan meminjam akun orang lain.",
+        "Centang Tampilkan password jika perlu memeriksa ketikan. Hilangkan centang setelah selesai."
+      ],
+      "tip": "Ilustrasi panduan, bukan rekaman layar. Contoh angka tidak memakai data toko."
+    },
+    {
+      "title": "Kenali status koneksi",
+      "path": "Bagian atas aplikasi",
+      "buttons": [
+        "Jam server WIB",
+        "Tersambung ke server",
+        "Menu"
+      ],
+      "steps": [
+        "Lihat jam server WIB dan status koneksi di bagian atas sebelum bekerja.",
+        "Jika Belum tersambung, tunggu koneksi pulih. Jam yang tetap bergerak bukan bukti transaksi tersimpan.",
+        "Di layar HP, tekan Menu untuk menemukan fitur yang tidak terlihat di navigasi bawah."
+      ],
+      "tip": "PWA tetap membutuhkan internet dan komputer server yang menyala."
+    },
+    {
+      "title": "Empat menu utama",
+      "path": "Beranda pegawai",
+      "buttons": [
+        "Jual / Stok barang",
+        "Absensi / Nota",
+        "Menu"
+      ],
+      "steps": [
+        "Jual untuk transaksi; Stok barang untuk melihat persediaan dan mengubah jumlah.",
+        "Absensi untuk masuk, izin, lembur, dan keluar. Nota untuk transaksi serta retur pelanggan.",
+        "Menu juga memuat Retur supplier dan Aktivitas. Penyelesaian supplier dilakukan oleh owner."
+      ],
+      "tip": "Panduan pegawai mencakup seluruh menu yang tersedia untuk akun pegawai."
+    },
+    {
+      "title": "Absen masuk di toko bertugas",
+      "path": "Absensi > Absen masuk",
+      "buttons": [
+        "Absen masuk",
+        "Pilih toko",
+        "Simpan absen masuk"
+      ],
+      "steps": [
+        "Tekan Absen masuk. Pilihan toko muncul dalam pop-up.",
+        "Pilih Maju Elektrik Rejosari, Langgeng Sari, atau Gebang sesuai lokasi bertugas hari ini.",
+        "Tekan Simpan absen masuk. Pastikan status, toko, dan jam masuk sudah tercatat."
+      ],
+      "tip": "Pegawai tidak memiliki cabang tetap. Jangan memilih toko hanya berdasarkan absensi kemarin."
+    },
+    {
+      "title": "Lembur, keluar, dan izin",
+      "path": "Absensi",
+      "buttons": [
+        "Mulai lembur",
+        "Absen keluar",
+        "Izin"
+      ],
+      "steps": [
+        "Jika bekerja lembur, tekan Mulai lembur sesudah masuk dan sebelum absen keluar.",
+        "Saat selesai bertugas, tekan Absen keluar. Tombol tersedia hanya setelah absen masuk.",
+        "Jika tidak masuk, pilih Izin, toko bertugas, dan alasan; lalu Kirim izin. Tidak dapat izin setelah sudah masuk."
+      ],
+      "tip": "Absensi berlaku per tanggal WIB. Shift melewati tengah malam belum didukung."
+    },
+    {
+      "title": "Jual: tambahkan barang",
+      "path": "Jual > Tambah barang",
+      "buttons": [
+        "Tambah barang",
+        "Kategori / merek",
+        "Selesai"
+      ],
+      "steps": [
+        "Tekan Tambah barang. Cari nama atau SKU, lalu gunakan kategori dan merek untuk mempersempit pilihan.",
+        "Pilih barang yang tersedia. Barang masuk keranjang; ulangi untuk barang lain.",
+        "Tekan Selesai. Periksa nama dan satuan setiap barang sebelum lanjut."
+      ],
+      "tip": "Stok semua toko digabung; pilihan toko hanya digunakan untuk absensi."
+    },
+    {
+      "title": "Atur keranjang dan harga",
+      "path": "Jual > Keranjang / Pembayaran",
+      "buttons": [
+        "Jumlah",
+        "Harga standar",
+        "Input harga manual"
+      ],
+      "steps": [
+        "Ubah jumlah atau tekan Hapus pada baris yang salah. Total mengikuti jumlah kali harga.",
+        "Harga standar mengikuti harga jual stok. Nama pembeli boleh diisi, tetapi tidak wajib.",
+        "Untuk harga khusus, pilih Input harga manual. Isi nama pembeli dan harga per satuan setiap barang."
+      ],
+      "tip": "Contoh: 3 lampu x Rp20.000 = Rp60.000. Harga beli supplier hanya untuk owner."
+    },
+    {
+      "title": "Cash, Transfer, atau QRIS",
+      "path": "Jual > Pembayaran",
+      "buttons": [
+        "Cash",
+        "Transfer / QRIS",
+        "Simpan pembayaran"
+      ],
+      "steps": [
+        "Pilih Cash, Transfer, atau QRIS sesuai cara pelanggan membayar.",
+        "Untuk Transfer atau QRIS, pastikan uang sudah diterima. Pilihan metode hanya mencatat, bukan memproses pembayaran.",
+        "Periksa nama, barang, harga dan total. Tekan Simpan pembayaran; tunggu nota muncul."
+      ],
+      "tip": "Jangan membuat transaksi kedua ketika masih menunggu hasil penyimpanan."
+    },
+    {
+      "title": "Barang belum terdaftar",
+      "path": "Jual > Tambah barang > Produk cepat",
+      "buttons": [
+        "Tidak menemukan barang?",
+        "Produk cepat",
+        "Simpan pembayaran"
+      ],
+      "steps": [
+        "Tekan Tidak menemukan barang? lalu Produk cepat. Isi nama barang fisik dan harga per pcs.",
+        "Tambahkan ke keranjang, lalu atur jumlah. Produk ini masih sementara, bukan stok utama.",
+        "Selesaikan pembayaran seperti biasa. Nota tercatat dan owner menerima pemberitahuan untuk memeriksa produk."
+      ],
+      "tip": "Jangan memakai produk cepat untuk menghindari pengurangan stok barang yang sebenarnya sudah terdaftar."
+    },
+    {
+      "title": "Menjual kabel meter atau roll",
+      "path": "Stok barang / Jual > kabel",
+      "buttons": [
+        "Buka 1 roll",
+        "Pilih roll terbuka",
+        "Jumlah meter / roll"
+      ],
+      "steps": [
+        "Untuk potongan meter, buka roll fisik dan catat Buka 1 roll di detail stok terlebih dahulu.",
+        "Di keranjang kabel, pilih mode meter dan sumber roll terbuka. Isi panjang yang benar.",
+        "Untuk roll utuh, pilih mode roll dan jumlah bulat. Periksa harga serta satuannya sebelum membayar."
+      ],
+      "tip": "Contoh: roll 100 m dijual 20 m menyisakan 80 m pada roll yang dipilih."
+    },
+    {
+      "title": "Cari dan periksa stok",
+      "path": "Stok barang",
+      "buttons": [
+        "Cari nama / SKU",
+        "Kategori / merek",
+        "Detail barang"
+      ],
+      "steps": [
+        "Cari nama, SKU, atau supplier. Gunakan kategori dan merek; pindah halaman jika diperlukan.",
+        "Tekan barang untuk melihat jumlah, harga jual, supplier, merek, dan batas minimum.",
+        "Status Stok menipis membantu menentukan barang yang perlu diperiksa. Cocokkan dengan jumlah fisik."
+      ],
+      "tip": "Pegawai tidak dapat menambah produk utama atau melihat harga beli supplier."
+    },
+    {
+      "title": "Tambah atau kurangi jumlah",
+      "path": "Stok barang > detail",
+      "buttons": [
+        "Tambah stok",
+        "Kurangi stok",
+        "Simpan penyesuaian"
+      ],
+      "steps": [
+        "Pilih Tambah stok jika ada barang masuk, atau Kurangi stok untuk koreksi jumlah keluar.",
+        "Isi jumlah perubahan, bukan jumlah stok akhir. Periksa nama barang dan satuannya.",
+        "Tekan Simpan penyesuaian. Aktivitas mencatat siapa yang mengubah dan waktunya."
+      ],
+      "tip": "Penjualan mengurangi stok otomatis. Jangan mengurangi lagi untuk transaksi yang sama."
+    },
+    {
+      "title": "Download stok dan rincian roll",
+      "path": "Stok barang > Download CSV / Kelola",
+      "buttons": [
+        "Download stok CSV",
+        "Rincian gulungan",
+        "Buka di Excel"
+      ],
+      "steps": [
+        "Unduh stok CSV untuk daftar barang, jumlah, harga jual, supplier, dan merek.",
+        "Untuk kabel, unduh rincian gulungan agar sisa meter tiap roll dapat diperiksa.",
+        "Jika kolom Excel menyatu, gunakan impor Text/CSV, UTF-8 dan pemisah koma."
+      ],
+      "tip": "Download hanya menyalin laporan; tidak mengubah jumlah stok."
+    },
+    {
+      "title": "Cari, baca, dan cetak nota",
+      "path": "Nota > cari transaksi",
+      "buttons": [
+        "Cari nota",
+        "Buka nota",
+        "Cetak / Simpan PDF"
+      ],
+      "steps": [
+        "Cari nomor nota, nama pembeli, atau tanggal. Tekan nota yang sesuai.",
+        "Periksa petugas, barang, jumlah, harga, total, serta metode pembayaran.",
+        "Tekan Cetak / Simpan PDF. Pilih printer atau simpan PDF pada dialog perangkat."
+      ],
+      "tip": "Nomor nota unik. Perubahan nama atau harga produk tidak mengubah nota lama."
+    },
+    {
+      "title": "Retur pelanggan: mulai dari nota",
+      "path": "Nota > Retur barang",
+      "buttons": [
+        "Retur barang",
+        "Jumlah dan kondisi",
+        "Hitung dan periksa"
+      ],
+      "steps": [
+        "Buka nota asal lalu Retur barang. Isi jumlah yang kembali; barang lain biarkan nol.",
+        "Pilih kondisi barang dan isi alasan. Jumlah tidak boleh melebihi sisa yang dapat diretur.",
+        "Pilih Uang kembali atau Tukar barang, lalu Hitung dan periksa. Baca rincian sebelum konfirmasi akhir."
+      ],
+      "tip": "Semua barang retur dipisahkan untuk supplier. Tidak langsung masuk stok jual."
+    },
+    {
+      "title": "Uang kembali atau tukar barang",
+      "path": "Retur > ringkasan konfirmasi",
+      "buttons": [
+        "Uang kembali",
+        "Tukar barang",
+        "Konfirmasi retur"
+      ],
+      "steps": [
+        "Uang kembali dihitung dari harga pada nota lama, bukan harga produk saat ini.",
+        "Tukar barang: pilih barang pengganti dan jumlah. Pengganti memakai harga standar; stoknya berkurang.",
+        "Selisih positif ditagih kepada pembeli; selisih negatif dikembalikan. Konfirmasikan sesuai ringkasan."
+      ],
+      "tip": "Contoh: barang lama Rp20.000 ditukar barang Rp30.000: pembeli menambah Rp10.000."
+    },
+    {
+      "title": "Bukti retur dan barang fisik",
+      "path": "Nota / Retur supplier",
+      "buttons": [
+        "Riwayat retur",
+        "Bukti retur",
+        "Retur supplier"
+      ],
+      "steps": [
+        "Buka Riwayat retur pada nota untuk melihat bukti dan rincian pengembalian.",
+        "Pisahkan barang fisik dari stok jual. Kelompokkan dengan nota dan supplier yang sesuai.",
+        "Di Retur supplier, buka kelompok supplier untuk melihat catatan Menunggu atau Sudah ditindaklanjuti."
+      ],
+      "tip": "Supplier mengikuti catatan asal. Jika kosong, barang masuk kelompok Belum ditentukan."
+    },
+    {
+      "title": "Koneksi putus atau listrik mati",
+      "path": "Saat menyimpan / membuka kembali",
+      "buttons": [
+        "Tunggu koneksi",
+        "Periksa nota",
+        "Hubungi owner"
+      ],
+      "steps": [
+        "Jika penyimpanan gagal, jangan ubah keranjang dulu. Coba simpan ulang pada halaman yang sama setelah tersambung.",
+        "Jika aplikasi sudah ditutup atau dimuat ulang, cari nota dahulu sebelum membuat transaksi baru.",
+        "Saat listrik server mati, aplikasi tidak dapat mencatat transaksi. Data yang sudah tersimpan tetap berada di database."
+      ],
+      "tip": "Jangan menganggap keranjang sebagai transaksi tersimpan. Backup tetap diperlukan."
+    },
+    {
+      "title": "Akhiri penggunaan dengan aman",
+      "path": "Bagian atas > Keluar",
+      "buttons": [
+        "Periksa transaksi",
+        "Aktivitas",
+        "Keluar"
+      ],
+      "steps": [
+        "Pastikan transaksi terakhir sudah memiliki nota dan barang fisik sudah sesuai.",
+        "Buka Aktivitas untuk memeriksa perubahan yang baru dicatat jika diperlukan.",
+        "Tekan Keluar jika perangkat dipakai bersama. Simpan password untuk diri sendiri."
+      ],
+      "tip": "Anda dapat menjeda video dan mengulang bab melalui daftar waktu pendamping."
+    }
+  ],
+  "owner": [
+    {
+      "title": "Mulai menggunakan VoltStore",
+      "path": "Aplikasi / halaman masuk",
+      "buttons": [
+        "Buka aplikasi",
+        "Masuk",
+        "Tampilkan password"
+      ],
+      "steps": [
+        "Buka PWA atau app.voltstore.my.id. Gunakan akun pribadi yang diberikan owner.",
+        "Isi username dan password, lalu tekan Masuk. Jangan meminjam akun orang lain.",
+        "Centang Tampilkan password jika perlu memeriksa ketikan. Hilangkan centang setelah selesai."
+      ],
+      "tip": "Ilustrasi panduan, bukan rekaman layar. Contoh angka tidak memakai data toko."
+    },
+    {
+      "title": "Kenali status koneksi",
+      "path": "Bagian atas aplikasi",
+      "buttons": [
+        "Jam server WIB",
+        "Tersambung ke server",
+        "Menu"
+      ],
+      "steps": [
+        "Lihat jam server WIB dan status koneksi di bagian atas sebelum bekerja.",
+        "Jika Belum tersambung, tunggu koneksi pulih. Jam yang tetap bergerak bukan bukti transaksi tersimpan.",
+        "Di layar HP, tekan Menu untuk menemukan fitur yang tidak terlihat di navigasi bawah."
+      ],
+      "tip": "PWA tetap membutuhkan internet dan komputer server yang menyala."
+    },
+    {
+      "title": "Peta menu owner",
+      "path": "Ringkasan dan Menu",
+      "buttons": [
+        "Ringkasan",
+        "Laporan",
+        "Tim toko"
+      ],
+      "steps": [
+        "Ringkasan menunjukkan penjualan dan hal yang perlu ditangani. Owner juga dapat memakai Jual dan Stok barang.",
+        "Nota, Produk terlaris, Retur supplier, Absensi tim, serta Aktivitas tersedia pada menu.",
+        "Tim toko untuk akun pegawai. Pemberitahuan ada pada tombol di bagian atas dengan angka merah."
+      ],
+      "tip": "Panduan ini juga menjelaskan alur kasir yang dapat dijalankan owner."
+    },
+    {
+      "title": "Buat akun pegawai",
+      "path": "Tim toko > Tambah akun",
+      "buttons": [
+        "Tambah akun",
+        "Nama / username",
+        "Buat akun pegawai"
+      ],
+      "steps": [
+        "Tekan Tambah akun, kemudian isi nama lengkap dan username yang unik.",
+        "Isi password 8 sampai 128 karakter. Berikan kepada pegawai yang bersangkutan secara pribadi.",
+        "Tekan Buat akun pegawai. Akun muncul pada daftar tim; toko dipilih saat absen."
+      ],
+      "tip": "Owner tambahan dibuat lewat setup di komputer server, bukan formulir akun pegawai."
+    },
+    {
+      "title": "Kategori dan merek barang",
+      "path": "Stok barang > Kelola",
+      "buttons": [
+        "Kelola",
+        "Kategori barang",
+        "Tambah kategori"
+      ],
+      "steps": [
+        "Tekan Kelola lalu Kategori barang. Isi nama kategori yang mudah dikenali.",
+        "Tekan Tambah kategori. Kategori yang masih dipakai produk aktif tidak dapat dihapus.",
+        "Merek diisi pada formulir produk. Daftar merek akan menjadi pilihan filter, bukan menu kategori terpisah."
+      ],
+      "tip": "Buat kategori secukupnya agar pencarian kasir tetap sederhana."
+    },
+    {
+      "title": "Tambahkan produk utama",
+      "path": "Stok barang > Produk",
+      "buttons": [
+        "Identitas barang",
+        "Harga per satuan",
+        "Simpan produk"
+      ],
+      "steps": [
+        "Isi nama, SKU unik, kategori, satuan, merek, dan supplier. Supplier penting untuk pengelompokan retur.",
+        "Isi harga dari supplier dan harga jual. Harga dari supplier hanya dapat dilihat owner.",
+        "Isi stok fisik dan batas minimum, lalu Simpan produk. Untuk kabel meter, stok awal adalah jumlah roll utuh."
+      ],
+      "tip": "Satuan baru: pcs, meter, roll, batang, atau set. Harga dan total maksimal Rp1 triliun."
+    },
+    {
+      "title": "Edit atau hapus produk",
+      "path": "Stok barang > detail",
+      "buttons": [
+        "Edit informasi produk",
+        "Penyesuaian stok",
+        "Hapus produk"
+      ],
+      "steps": [
+        "Edit untuk nama, harga, supplier, dan merek. Kategori, satuan, serta panjang roll produk lama tidak dapat diganti.",
+        "Untuk mengubah jumlah, gunakan penyesuaian stok, bukan stok awal pada formulir edit.",
+        "Hapus produk mengeluarkannya dari stok aktif; nota lama tetap ada. Periksa retur supplier yang masih menunggu dahulu."
+      ],
+      "tip": "Barang pengganti supplier tidak dapat masuk produk yang sudah dihapus atau belum disetujui."
+    },
+    {
+      "title": "Cari dan periksa stok",
+      "path": "Stok barang",
+      "buttons": [
+        "Cari nama / SKU",
+        "Kategori / merek",
+        "Detail barang"
+      ],
+      "steps": [
+        "Cari nama, SKU, atau supplier. Gunakan kategori dan merek; pindah halaman jika diperlukan.",
+        "Tekan barang untuk melihat jumlah, harga jual, supplier, merek, dan batas minimum.",
+        "Status Stok menipis membantu menentukan barang yang perlu diperiksa. Cocokkan dengan jumlah fisik."
+      ],
+      "tip": "Pegawai tidak dapat menambah produk utama atau melihat harga beli supplier."
+    },
+    {
+      "title": "Tambah atau kurangi jumlah",
+      "path": "Stok barang > detail",
+      "buttons": [
+        "Tambah stok",
+        "Kurangi stok",
+        "Simpan penyesuaian"
+      ],
+      "steps": [
+        "Pilih Tambah stok jika ada barang masuk, atau Kurangi stok untuk koreksi jumlah keluar.",
+        "Isi jumlah perubahan, bukan jumlah stok akhir. Periksa nama barang dan satuannya.",
+        "Tekan Simpan penyesuaian. Aktivitas mencatat siapa yang mengubah dan waktunya."
+      ],
+      "tip": "Penjualan mengurangi stok otomatis. Jangan mengurangi lagi untuk transaksi yang sama."
+    },
+    {
+      "title": "Download stok dan rincian roll",
+      "path": "Stok barang > Download CSV / Kelola",
+      "buttons": [
+        "Download stok CSV",
+        "Rincian gulungan",
+        "Buka di Excel"
+      ],
+      "steps": [
+        "Unduh stok CSV untuk daftar barang, jumlah, harga jual, supplier, dan merek.",
+        "Untuk kabel, unduh rincian gulungan agar sisa meter tiap roll dapat diperiksa.",
+        "Jika kolom Excel menyatu, gunakan impor Text/CSV, UTF-8 dan pemisah koma."
+      ],
+      "tip": "Download hanya menyalin laporan; tidak mengubah jumlah stok."
+    },
+    {
+      "title": "Import stok dari CSV",
+      "path": "Stok barang > Kelola > Import stok CSV",
+      "buttons": [
+        "Download stok CSV",
+        "Isi file sesuai format",
+        "Import stok CSV"
+      ],
+      "steps": [
+        "Gunakan hasil Download stok CSV sebagai template. Pertahankan judul kolom dan SKU yang benar.",
+        "Stok dalam file adalah jumlah akhir yang akan mengganti stok, bukan tambahan. Simpan cadangan sebelum import.",
+        "Pilih Import stok CSV dan ikuti formulir. Batas 500 baris dan kurang dari 90 KB; file tidak valid ditolak utuh."
+      ],
+      "tip": "Harga beli tidak ada di CSV stok. Rincian roll terbuka tidak boleh diubah melalui CSV ringkas."
+    },
+    {
+      "title": "Jual: tambahkan barang",
+      "path": "Jual > Tambah barang",
+      "buttons": [
+        "Tambah barang",
+        "Kategori / merek",
+        "Selesai"
+      ],
+      "steps": [
+        "Tekan Tambah barang. Cari nama atau SKU, lalu gunakan kategori dan merek untuk mempersempit pilihan.",
+        "Pilih barang yang tersedia. Barang masuk keranjang; ulangi untuk barang lain.",
+        "Tekan Selesai. Periksa nama dan satuan setiap barang sebelum lanjut."
+      ],
+      "tip": "Stok semua toko digabung; pilihan toko hanya digunakan untuk absensi."
+    },
+    {
+      "title": "Atur keranjang dan harga",
+      "path": "Jual > Keranjang / Pembayaran",
+      "buttons": [
+        "Jumlah",
+        "Harga standar",
+        "Input harga manual"
+      ],
+      "steps": [
+        "Ubah jumlah atau tekan Hapus pada baris yang salah. Total mengikuti jumlah kali harga.",
+        "Harga standar mengikuti harga jual stok. Nama pembeli boleh diisi, tetapi tidak wajib.",
+        "Untuk harga khusus, pilih Input harga manual. Isi nama pembeli dan harga per satuan setiap barang."
+      ],
+      "tip": "Contoh: 3 lampu x Rp20.000 = Rp60.000. Harga beli supplier hanya untuk owner."
+    },
+    {
+      "title": "Cash, Transfer, atau QRIS",
+      "path": "Jual > Pembayaran",
+      "buttons": [
+        "Cash",
+        "Transfer / QRIS",
+        "Simpan pembayaran"
+      ],
+      "steps": [
+        "Pilih Cash, Transfer, atau QRIS sesuai cara pelanggan membayar.",
+        "Untuk Transfer atau QRIS, pastikan uang sudah diterima. Pilihan metode hanya mencatat, bukan memproses pembayaran.",
+        "Periksa nama, barang, harga dan total. Tekan Simpan pembayaran; tunggu nota muncul."
+      ],
+      "tip": "Jangan membuat transaksi kedua ketika masih menunggu hasil penyimpanan."
+    },
+    {
+      "title": "Barang belum terdaftar",
+      "path": "Jual > Tambah barang > Produk cepat",
+      "buttons": [
+        "Tidak menemukan barang?",
+        "Produk cepat",
+        "Simpan pembayaran"
+      ],
+      "steps": [
+        "Tekan Tidak menemukan barang? lalu Produk cepat. Isi nama barang fisik dan harga per pcs.",
+        "Tambahkan ke keranjang, lalu atur jumlah. Produk ini masih sementara, bukan stok utama.",
+        "Selesaikan pembayaran seperti biasa. Nota tercatat dan owner menerima pemberitahuan untuk memeriksa produk."
+      ],
+      "tip": "Jangan memakai produk cepat untuk menghindari pengurangan stok barang yang sebenarnya sudah terdaftar."
+    },
+    {
+      "title": "Menjual kabel meter atau roll",
+      "path": "Stok barang / Jual > kabel",
+      "buttons": [
+        "Buka 1 roll",
+        "Pilih roll terbuka",
+        "Jumlah meter / roll"
+      ],
+      "steps": [
+        "Untuk potongan meter, buka roll fisik dan catat Buka 1 roll di detail stok terlebih dahulu.",
+        "Di keranjang kabel, pilih mode meter dan sumber roll terbuka. Isi panjang yang benar.",
+        "Untuk roll utuh, pilih mode roll dan jumlah bulat. Periksa harga serta satuannya sebelum membayar."
+      ],
+      "tip": "Contoh: roll 100 m dijual 20 m menyisakan 80 m pada roll yang dipilih."
+    },
+    {
+      "title": "Periksa produk cepat baru",
+      "path": "Pemberitahuan di bagian atas",
+      "buttons": [
+        "Angka merah",
+        "Lengkapi & setujui",
+        "Tidak masukkan stok"
+      ],
+      "steps": [
+        "Angka merah menunjukkan pemberitahuan belum selesai. Buka produk baru yang dibuat saat penjualan.",
+        "Pilih Lengkapi & setujui, isi SKU, supplier, harga beli, kategori, dan sisa stok fisik saat ini.",
+        "Simpan persetujuan untuk memasukkan produk ke stok utama. Jika tidak diperlukan, pilih Tidak masukkan stok."
+      ],
+      "tip": "Penjualan sebelumnya sudah tercatat. Jangan memasukkan jumlah yang sudah terjual sebagai sisa stok."
+    },
+    {
+      "title": "Rapikan pemberitahuan dan suara",
+      "path": "Pemberitahuan / bagian atas",
+      "buttons": [
+        "Tandai selesai",
+        "Hapus pemberitahuan",
+        "Suara: aktif / mati"
+      ],
+      "steps": [
+        "Tandai selesai memindahkan pemberitahuan ke tab Selesai; bukan persetujuan produk.",
+        "Hapus pemberitahuan hanya menyembunyikan pesan setelah konfirmasi. Nota dan produk sementara tetap tersimpan.",
+        "Tombol Suara mengaktifkan atau mematikan bunyi untuk pemberitahuan baru. Bunyi bukan untuk semua tombol."
+      ],
+      "tip": "Jangan mengganti tindakan Lengkapi & setujui dengan Tandai selesai jika produk perlu masuk stok."
+    },
+    {
+      "title": "Baca empat angka utama",
+      "path": "Ringkasan > periode dan kotak angka",
+      "buttons": [
+        "Penjualan kotor",
+        "Nilai retur",
+        "Penjualan bersih"
+      ],
+      "steps": [
+        "Penjualan kotor adalah total nota aktif dalam periode pilihan, termasuk nota pengganti saat tukar barang.",
+        "Nilai retur mengikuti tanggal retur dan harga nota asal. Penjualan bersih = penjualan kotor - nilai retur.",
+        "Jumlah transaksi menghitung nota aktif. Penjualan bersih bukan laba dan bukan saldo uang kas."
+      ],
+      "tip": "Contoh: jual Rp60.000, retur Rp20.000, penjualan bersih Rp40.000."
+    },
+    {
+      "title": "Grafik, bantuan, stok dan supplier",
+      "path": "Ringkasan",
+      "buttons": [
+        "Pilih periode",
+        "Klik kotak / tanda ?",
+        "Lihat stok & supplier"
+      ],
+      "steps": [
+        "Pilih 7, 14, 30, 90, atau 365 hari. Klik kotak angka untuk mengganti metrik pada grafik.",
+        "Tanda tanya menjelaskan rumus. Buka Lihat stok & supplier untuk jumlah produk, stok menipis, retur, dan potongan.",
+        "Retur supplier menghitung baris catatan, bukan unit. Potongan supplier adalah kredit disetujui; saldo sisanya ada di laporan retur."
+      ],
+      "tip": "Stok menunjukkan kondisi/snapshot persediaan; jangan membacanya sebagai penjualan selama periode."
+    },
+    {
+      "title": "Produk terlaris setelah retur",
+      "path": "Menu > Produk terlaris",
+      "buttons": [
+        "Pilih periode",
+        "Filter satuan",
+        "10 produk terlaris"
+      ],
+      "steps": [
+        "Pilih 7, 14, 30, atau 90 hari. Filter satuan jika ingin membandingkan jenis jumlah yang sama.",
+        "Urutan berdasarkan penjualan bersih setelah dikurangi retur pada tanggal retur. Kabel roll dikonversi ke meter.",
+        "Produk dengan nilai atau jumlah bersih nol/negatif tidak masuk ranking. Rata-rata adalah jumlah bersih dibagi hari periode."
+      ],
+      "tip": "Tidak ada estimasi kebutuhan atau saran pembelian otomatis pada halaman ini."
+    },
+    {
+      "title": "Cari, baca, dan cetak nota",
+      "path": "Nota > cari transaksi",
+      "buttons": [
+        "Cari nota",
+        "Buka nota",
+        "Cetak / Simpan PDF"
+      ],
+      "steps": [
+        "Cari nomor nota, nama pembeli, atau tanggal. Tekan nota yang sesuai.",
+        "Periksa petugas, barang, jumlah, harga, total, serta metode pembayaran.",
+        "Tekan Cetak / Simpan PDF. Pilih printer atau simpan PDF pada dialog perangkat."
+      ],
+      "tip": "Nomor nota unik. Perubahan nama atau harga produk tidak mengubah nota lama."
+    },
+    {
+      "title": "Retur pelanggan: mulai dari nota",
+      "path": "Nota > Retur barang",
+      "buttons": [
+        "Retur barang",
+        "Jumlah dan kondisi",
+        "Hitung dan periksa"
+      ],
+      "steps": [
+        "Buka nota asal lalu Retur barang. Isi jumlah yang kembali; barang lain biarkan nol.",
+        "Pilih kondisi barang dan isi alasan. Jumlah tidak boleh melebihi sisa yang dapat diretur.",
+        "Pilih Uang kembali atau Tukar barang, lalu Hitung dan periksa. Baca rincian sebelum konfirmasi akhir."
+      ],
+      "tip": "Semua barang retur dipisahkan untuk supplier. Tidak langsung masuk stok jual."
+    },
+    {
+      "title": "Uang kembali atau tukar barang",
+      "path": "Retur > ringkasan konfirmasi",
+      "buttons": [
+        "Uang kembali",
+        "Tukar barang",
+        "Konfirmasi retur"
+      ],
+      "steps": [
+        "Uang kembali dihitung dari harga pada nota lama, bukan harga produk saat ini.",
+        "Tukar barang: pilih barang pengganti dan jumlah. Pengganti memakai harga standar; stoknya berkurang.",
+        "Selisih positif ditagih kepada pembeli; selisih negatif dikembalikan. Konfirmasikan sesuai ringkasan."
+      ],
+      "tip": "Contoh: barang lama Rp20.000 ditukar barang Rp30.000: pembeli menambah Rp10.000."
+    },
+    {
+      "title": "Bukti retur dan barang fisik",
+      "path": "Nota / Retur supplier",
+      "buttons": [
+        "Riwayat retur",
+        "Bukti retur",
+        "Retur supplier"
+      ],
+      "steps": [
+        "Buka Riwayat retur pada nota untuk melihat bukti dan rincian pengembalian.",
+        "Pisahkan barang fisik dari stok jual. Kelompokkan dengan nota dan supplier yang sesuai.",
+        "Di Retur supplier, buka kelompok supplier untuk melihat catatan Menunggu atau Sudah ditindaklanjuti."
+      ],
+      "tip": "Supplier mengikuti catatan asal. Jika kosong, barang masuk kelompok Belum ditentukan."
+    },
+    {
+      "title": "Hapus nota dengan hati-hati",
+      "path": "Nota > Buka nota > Hapus nota",
+      "buttons": [
+        "Periksa nota",
+        "Hapus nota",
+        "Nota dihapus"
+      ],
+      "steps": [
+        "Pastikan nomor dan alasan penghapusan benar. Hanya owner memiliki tombol Hapus nota.",
+        "Baca konfirmasi: nota dikeluarkan dari perhitungan dashboard, bersama retur terkait agar tidak dihitung ganda.",
+        "Stok tidak otomatis dikembalikan. Gunakan filter Nota dihapus untuk melihat catatan; audit tetap tersimpan."
+      ],
+      "tip": "Untuk barang pelanggan yang kembali, gunakan Retur barang, bukan Hapus nota."
+    },
+    {
+      "title": "Supplier mengganti barang baru",
+      "path": "Retur supplier > kelompok supplier",
+      "buttons": [
+        "Catat penggantian",
+        "Barang baru yang sama",
+        "Simpan penyelesaian"
+      ],
+      "steps": [
+        "Pilih catatan yang Menunggu dan tekan Catat penggantian. Pastikan barang baru benar-benar telah diterima.",
+        "Pilih Barang baru yang sama, seluruh jumlah. Produk harus aktif di stok utama.",
+        "Simpan penyelesaian. Stok bertambah sekali; kabel pengganti dicatat sebagai gulungan terbuka untuk diperiksa."
+      ],
+      "tip": "Produk terhapus/sementara ditolak tanpa perubahan stok. Jangan mencatat penerimaan sebelum barang datang."
+    },
+    {
+      "title": "Supplier memberi potongan pembelian",
+      "path": "Retur supplier > Catat penggantian",
+      "buttons": [
+        "Potongan pembelian berikutnya",
+        "Nominal disetujui",
+        "Simpan penyelesaian"
+      ],
+      "steps": [
+        "Pilih Potongan pembelian berikutnya jika supplier mengurangi tagihan pembelian di masa depan.",
+        "Isi nominal yang disetujui supplier secara manual, lalu Simpan penyelesaian.",
+        "Potongan menjadi saldo kredit supplier. Bukan uang tunai masuk, bukan omzet, dan tidak menambah stok."
+      ],
+      "tip": "Contoh: kredit Rp15.000 menunggu dipakai pada pembelian berikutnya."
+    },
+    {
+      "title": "Catat pemakaian kredit supplier",
+      "path": "Retur supplier > Catat pemakaian",
+      "buttons": [
+        "Catat pemakaian",
+        "Nomor nota pembelian",
+        "Nominal digunakan"
+      ],
+      "steps": [
+        "Setelah supplier mengurangi tagihan pembelian, buka Catat pemakaian pada catatan kredit.",
+        "Isi nomor nota pembelian supplier dan nominal potongan yang dipakai.",
+        "Simpan, lalu periksa sisa kredit. Pemakaian tidak boleh melebihi saldo yang masih tersedia."
+      ],
+      "tip": "Contoh: kredit Rp15.000 dipakai Rp10.000, sisa Rp5.000. Download CSV untuk rincian retur."
+    },
+    {
+      "title": "Pantau absensi dan aktivitas tim",
+      "path": "Menu > Absensi tim / Aktivitas",
+      "buttons": [
+        "Pilih tanggal",
+        "Download laporan",
+        "Aktivitas"
+      ],
+      "steps": [
+        "Di Absensi tim, pilih tanggal untuk melihat Hadir, Izin, Belum absen, toko, serta jam masuk dan keluar.",
+        "Unduh CSV jika diperlukan. Belum absen tidak otomatis berarti alpa; jadwal/libur belum diatur aplikasi.",
+        "Di Aktivitas, periksa tindakan, pengguna dan waktu. Gunakan untuk menelusuri perubahan stok atau transaksi."
+      ],
+      "tip": "Toko untuk absensi: Maju Elektrik Rejosari, Langgeng Sari, dan Gebang."
+    },
+    {
+      "title": "Jaga server, akun, dan backup",
+      "path": "Komputer server rumah",
+      "buttons": [
+        "Backup database",
+        "Pembaruan aplikasi",
+        "Server dan tunnel"
+      ],
+      "steps": [
+        "Jalankan backup secara rutin dan simpan salinan di perangkat lain. Data lokal tidak otomatis tersalin ke GitHub.",
+        "Untuk update: hentikan server, jalankan npm.cmd run backup, git pull, lalu npm.cmd start.",
+        "Pastikan PC dan Cloudflare Tunnel tetap berjalan. Jangan menjalankan dua server dengan salinan database berbeda."
+      ],
+      "tip": "Panduan ini mengikuti source terbaru. Pull dan restart server agar perbaikan terbaru aktif."
+    },
+    {
+      "title": "Koneksi putus atau listrik mati",
+      "path": "Saat menyimpan / membuka kembali",
+      "buttons": [
+        "Tunggu koneksi",
+        "Periksa nota",
+        "Hubungi owner"
+      ],
+      "steps": [
+        "Jika penyimpanan gagal, jangan ubah keranjang dulu. Coba simpan ulang pada halaman yang sama setelah tersambung.",
+        "Jika aplikasi sudah ditutup atau dimuat ulang, cari nota dahulu sebelum membuat transaksi baru.",
+        "Saat listrik server mati, aplikasi tidak dapat mencatat transaksi. Data yang sudah tersimpan tetap berada di database."
+      ],
+      "tip": "Jangan menganggap keranjang sebagai transaksi tersimpan. Backup tetap diperlukan."
+    },
+    {
+      "title": "Akhiri penggunaan dengan aman",
+      "path": "Bagian atas > Keluar",
+      "buttons": [
+        "Periksa transaksi",
+        "Aktivitas",
+        "Keluar"
+      ],
+      "steps": [
+        "Pastikan transaksi terakhir sudah memiliki nota dan barang fisik sudah sesuai.",
+        "Buka Aktivitas untuk memeriksa perubahan yang baru dicatat jika diperlukan.",
+        "Tekan Keluar jika perangkat dipakai bersama. Simpan password untuk diri sendiri."
+      ],
+      "tip": "Anda dapat menjeda video dan mengulang bab melalui daftar waktu pendamping."
+    }
+  ]
+}

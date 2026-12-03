@@ -1,0 +1,37 @@
+VOLTSTORE - PANDUAN OWNER
+Video ilustrasi berteks, tanpa narasi suara. Bukan rekaman layar situs. Semua angka adalah contoh.
+Gunakan layar penuh/mendatar; jeda jika perlu membaca lebih lama.
+
+00:00  01. Mulai menggunakan VoltStore
+00:24  02. Kenali status koneksi
+00:50  03. Peta menu owner
+01:16  04. Buat akun pegawai
+01:40  05. Kategori dan merek barang
+02:05  06. Tambahkan produk utama
+02:33  07. Edit atau hapus produk
+03:01  08. Cari dan periksa stok
+03:25  09. Tambah atau kurangi jumlah
+03:50  10. Download stok dan rincian roll
+04:14  11. Import stok dari CSV
+04:43  12. Jual: tambahkan barang
+05:08  13. Atur keranjang dan harga
+05:34  14. Cash, Transfer, atau QRIS
+05:59  15. Barang belum terdaftar
+06:24  16. Menjual kabel meter atau roll
+06:51  17. Periksa produk cepat baru
+07:17  18. Rapikan pemberitahuan dan suara
+07:42  19. Baca empat angka utama
+08:10  20. Grafik, bantuan, stok dan supplier
+08:39  21. Produk terlaris setelah retur
+09:07  22. Cari, baca, dan cetak nota
+09:31  23. Retur pelanggan: mulai dari nota
+09:58  24. Uang kembali atau tukar barang
+10:22  25. Bukti retur dan barang fisik
+10:46  26. Hapus nota dengan hati-hati
+11:12  27. Supplier mengganti barang baru
+11:37  28. Supplier memberi potongan pembelian
+12:02  29. Catat pemakaian kredit supplier
+12:26  30. Pantau absensi dan aktivitas tim
+12:54  31. Jaga server, akun, dan backup
+13:21  32. Koneksi putus atau listrik mati
+13:49  33. Akhiri penggunaan dengan aman

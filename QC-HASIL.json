@@ -1,12 +1,12 @@
 {
-  "date": "2026-12-01T12:22:47.957Z",
-  "folder": "D:\\Projek\\Voltstore\\logs\\qc-1796127761383",
+  "date": "2026-12-02T15:30:13.651Z",
+  "folder": "D:\\Projek\\Voltstore\\logs\\qc-1796225406694",
   "results": [
     {
       "id": "Q01",
       "name": "Skenario wajib jual 3, retur 1, kredit 15000, pakai 10000, restart",
       "status": "LULUS",
-      "ms": 12,
+      "ms": 14,
       "detail": "Stok 7; omzet 60000; retur 20000; penjualan bersih 40000; sisa kredit 5000. Tetap sama setelah reopen."
     },
     {
@@ -27,7 +27,7 @@
       "id": "Q04",
       "name": "Input stok negatif, pecahan pcs dan harga negatif ditolak",
       "status": "LULUS",
-      "ms": 0,
+      "ms": 1,
       "detail": ""
     },
     {
@@ -41,14 +41,14 @@
       "id": "Q06",
       "name": "Nilai ekstrem tidak boleh merusak total transaksi",
       "status": "LULUS",
-      "ms": 1,
+      "ms": 2,
       "detail": ""
     },
     {
       "id": "Q07",
       "name": "Barang pengganti supplier pada produk dihapus tetap dapat dijual atau ditolak",
       "status": "LULUS",
-      "ms": 2,
+      "ms": 3,
       "detail": ""
     },
     {
@@ -62,14 +62,14 @@
       "id": "Q09",
       "name": "Login salah, dua role, cookie HttpOnly dan logout",
       "status": "LULUS",
-      "ms": 117,
+      "ms": 114,
       "detail": ""
     },
     {
       "id": "Q10",
       "name": "Pegawai ditolak dari semua aksi owner",
       "status": "LULUS",
-      "ms": 17,
+      "ms": 14,
       "detail": ""
     },
     {
@@ -90,14 +90,14 @@
       "id": "Q13",
       "name": "Retur retry HTTP satu kali dan revisi owner berubah",
       "status": "LULUS",
-      "ms": 4,
+      "ms": 6,
       "detail": ""
     },
     {
       "id": "Q14",
       "name": "Pemberitahuan count, selesai, hapus dan transaksi tetap",
       "status": "LULUS",
-      "ms": 7,
+      "ms": 8,
       "detail": ""
     },
     {
@@ -118,8 +118,8 @@
       "id": "Q17",
       "name": "Beban lokal 500 produk, 1000 transaksi dan grafik 365 hari",
       "status": "LULUS",
-      "ms": 6010,
-      "detail": "500 produk + 1000 transaksi: 5985 ms; read + grafik 365 hari: 13 ms. Bukan benchmark PC rumah/Android."
+      "ms": 6385,
+      "detail": "500 produk + 1000 transaksi: 6362 ms; read + grafik 365 hari: 12 ms. Bukan benchmark PC rumah/Android."
     }
   ]
 }

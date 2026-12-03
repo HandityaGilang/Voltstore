@@ -1,0 +1,285 @@
+1
+00:00:00,000 --> 00:00:08,000
+Mulai menggunakan VoltStore
+Buka PWA atau app.voltstore.my.id. Gunakan akun pribadi yang diberikan owner.
+
+2
+00:00:08,000 --> 00:00:16,000
+Mulai menggunakan VoltStore
+Isi username dan password, lalu tekan Masuk. Jangan meminjam akun orang lain.
+
+3
+00:00:16,000 --> 00:00:24,000
+Mulai menggunakan VoltStore
+Centang Tampilkan password jika perlu memeriksa ketikan. Hilangkan centang setelah selesai.
+
+4
+00:00:24,000 --> 00:00:32,000
+Kenali status koneksi
+Lihat jam server WIB dan status koneksi di bagian atas sebelum bekerja.
+
+5
+00:00:32,000 --> 00:00:41,000
+Kenali status koneksi
+Jika Belum tersambung, tunggu koneksi pulih. Jam yang tetap bergerak bukan bukti transaksi tersimpan.
+
+6
+00:00:41,000 --> 00:00:50,000
+Kenali status koneksi
+Di layar HP, tekan Menu untuk menemukan fitur yang tidak terlihat di navigasi bawah.
+
+7
+00:00:50,000 --> 00:00:58,000
+Empat menu utama
+Jual untuk transaksi; Stok barang untuk melihat persediaan dan mengubah jumlah.
+
+8
+00:00:58,000 --> 00:01:06,000
+Empat menu utama
+Absensi untuk masuk, izin, lembur, dan keluar. Nota untuk transaksi serta retur pelanggan.
+
+9
+00:01:06,000 --> 00:01:14,000
+Empat menu utama
+Menu juga memuat Retur supplier dan Aktivitas. Penyelesaian supplier dilakukan oleh owner.
+
+10
+00:01:14,000 --> 00:01:22,000
+Absen masuk di toko bertugas
+Tekan Absen masuk. Pilihan toko muncul dalam pop-up.
+
+11
+00:01:22,000 --> 00:01:30,000
+Absen masuk di toko bertugas
+Pilih Maju Elektrik Rejosari, Langgeng Sari, atau Gebang sesuai lokasi bertugas hari ini.
+
+12
+00:01:30,000 --> 00:01:38,000
+Absen masuk di toko bertugas
+Tekan Simpan absen masuk. Pastikan status, toko, dan jam masuk sudah tercatat.
+
+13
+00:01:38,000 --> 00:01:46,000
+Lembur, keluar, dan izin
+Jika bekerja lembur, tekan Mulai lembur sesudah masuk dan sebelum absen keluar.
+
+14
+00:01:46,000 --> 00:01:54,000
+Lembur, keluar, dan izin
+Saat selesai bertugas, tekan Absen keluar. Tombol tersedia hanya setelah absen masuk.
+
+15
+00:01:54,000 --> 00:02:04,000
+Lembur, keluar, dan izin
+Jika tidak masuk, pilih Izin, toko bertugas, dan alasan; lalu Kirim izin. Tidak dapat izin setelah sudah masuk.
+
+16
+00:02:04,000 --> 00:02:13,000
+Jual: tambahkan barang
+Tekan Tambah barang. Cari nama atau SKU, lalu gunakan kategori dan merek untuk mempersempit pilihan.
+
+17
+00:02:13,000 --> 00:02:21,000
+Jual: tambahkan barang
+Pilih barang yang tersedia. Barang masuk keranjang; ulangi untuk barang lain.
+
+18
+00:02:21,000 --> 00:02:29,000
+Jual: tambahkan barang
+Tekan Selesai. Periksa nama dan satuan setiap barang sebelum lanjut.
+
+19
+00:02:29,000 --> 00:02:38,000
+Atur keranjang dan harga
+Ubah jumlah atau tekan Hapus pada baris yang salah. Total mengikuti jumlah kali harga.
+
+20
+00:02:38,000 --> 00:02:46,000
+Atur keranjang dan harga
+Harga standar mengikuti harga jual stok. Nama pembeli boleh diisi, tetapi tidak wajib.
+
+21
+00:02:46,000 --> 00:02:55,000
+Atur keranjang dan harga
+Untuk harga khusus, pilih Input harga manual. Isi nama pembeli dan harga per satuan setiap barang.
+
+22
+00:02:55,000 --> 00:03:03,000
+Cash, Transfer, atau QRIS
+Pilih Cash, Transfer, atau QRIS sesuai cara pelanggan membayar.
+
+23
+00:03:03,000 --> 00:03:12,000
+Cash, Transfer, atau QRIS
+Untuk Transfer atau QRIS, pastikan uang sudah diterima. Pilihan metode hanya mencatat, bukan memproses pembayaran.
+
+24
+00:03:12,000 --> 00:03:20,000
+Cash, Transfer, atau QRIS
+Periksa nama, barang, harga dan total. Tekan Simpan pembayaran; tunggu nota muncul.
+
+25
+00:03:20,000 --> 00:03:29,000
+Barang belum terdaftar
+Tekan Tidak menemukan barang? lalu Produk cepat. Isi nama barang fisik dan harga per pcs.
+
+26
+00:03:29,000 --> 00:03:37,000
+Barang belum terdaftar
+Tambahkan ke keranjang, lalu atur jumlah. Produk ini masih sementara, bukan stok utama.
+
+27
+00:03:37,000 --> 00:03:45,000
+Barang belum terdaftar
+Selesaikan pembayaran seperti biasa. Nota tercatat dan owner menerima pemberitahuan untuk memeriksa produk.
+
+28
+00:03:45,000 --> 00:03:54,000
+Menjual kabel meter atau roll
+Untuk potongan meter, buka roll fisik dan catat Buka 1 roll di detail stok terlebih dahulu.
+
+29
+00:03:54,000 --> 00:04:03,000
+Menjual kabel meter atau roll
+Di keranjang kabel, pilih mode meter dan sumber roll terbuka. Isi panjang yang benar.
+
+30
+00:04:03,000 --> 00:04:12,000
+Menjual kabel meter atau roll
+Untuk roll utuh, pilih mode roll dan jumlah bulat. Periksa harga serta satuannya sebelum membayar.
+
+31
+00:04:12,000 --> 00:04:20,000
+Cari dan periksa stok
+Cari nama, SKU, atau supplier. Gunakan kategori dan merek; pindah halaman jika diperlukan.
+
+32
+00:04:20,000 --> 00:04:28,000
+Cari dan periksa stok
+Tekan barang untuk melihat jumlah, harga jual, supplier, merek, dan batas minimum.
+
+33
+00:04:28,000 --> 00:04:36,000
+Cari dan periksa stok
+Status Stok menipis membantu menentukan barang yang perlu diperiksa. Cocokkan dengan jumlah fisik.
+
+34
+00:04:36,000 --> 00:04:45,000
+Tambah atau kurangi jumlah
+Pilih Tambah stok jika ada barang masuk, atau Kurangi stok untuk koreksi jumlah keluar.
+
+35
+00:04:45,000 --> 00:04:53,000
+Tambah atau kurangi jumlah
+Isi jumlah perubahan, bukan jumlah stok akhir. Periksa nama barang dan satuannya.
+
+36
+00:04:53,000 --> 00:05:01,000
+Tambah atau kurangi jumlah
+Tekan Simpan penyesuaian. Aktivitas mencatat siapa yang mengubah dan waktunya.
+
+37
+00:05:01,000 --> 00:05:09,000
+Download stok dan rincian roll
+Unduh stok CSV untuk daftar barang, jumlah, harga jual, supplier, dan merek.
+
+38
+00:05:09,000 --> 00:05:17,000
+Download stok dan rincian roll
+Untuk kabel, unduh rincian gulungan agar sisa meter tiap roll dapat diperiksa.
+
+39
+00:05:17,000 --> 00:05:25,000
+Download stok dan rincian roll
+Jika kolom Excel menyatu, gunakan impor Text/CSV, UTF-8 dan pemisah koma.
+
+40
+00:05:25,000 --> 00:05:33,000
+Cari, baca, dan cetak nota
+Cari nomor nota, nama pembeli, atau tanggal. Tekan nota yang sesuai.
+
+41
+00:05:33,000 --> 00:05:41,000
+Cari, baca, dan cetak nota
+Periksa petugas, barang, jumlah, harga, total, serta metode pembayaran.
+
+42
+00:05:41,000 --> 00:05:49,000
+Cari, baca, dan cetak nota
+Tekan Cetak / Simpan PDF. Pilih printer atau simpan PDF pada dialog perangkat.
+
+43
+00:05:49,000 --> 00:05:58,000
+Retur pelanggan: mulai dari nota
+Buka nota asal lalu Retur barang. Isi jumlah yang kembali; barang lain biarkan nol.
+
+44
+00:05:58,000 --> 00:06:07,000
+Retur pelanggan: mulai dari nota
+Pilih kondisi barang dan isi alasan. Jumlah tidak boleh melebihi sisa yang dapat diretur.
+
+45
+00:06:07,000 --> 00:06:16,000
+Retur pelanggan: mulai dari nota
+Pilih Uang kembali atau Tukar barang, lalu Hitung dan periksa. Baca rincian sebelum konfirmasi akhir.
+
+46
+00:06:16,000 --> 00:06:24,000
+Uang kembali atau tukar barang
+Uang kembali dihitung dari harga pada nota lama, bukan harga produk saat ini.
+
+47
+00:06:24,000 --> 00:06:32,000
+Uang kembali atau tukar barang
+Tukar barang: pilih barang pengganti dan jumlah. Pengganti memakai harga standar; stoknya berkurang.
+
+48
+00:06:32,000 --> 00:06:40,000
+Uang kembali atau tukar barang
+Selisih positif ditagih kepada pembeli; selisih negatif dikembalikan. Konfirmasikan sesuai ringkasan.
+
+49
+00:06:40,000 --> 00:06:48,000
+Bukti retur dan barang fisik
+Buka Riwayat retur pada nota untuk melihat bukti dan rincian pengembalian.
+
+50
+00:06:48,000 --> 00:06:56,000
+Bukti retur dan barang fisik
+Pisahkan barang fisik dari stok jual. Kelompokkan dengan nota dan supplier yang sesuai.
+
+51
+00:06:56,000 --> 00:07:04,000
+Bukti retur dan barang fisik
+Di Retur supplier, buka kelompok supplier untuk melihat catatan Menunggu atau Sudah ditindaklanjuti.
+
+52
+00:07:04,000 --> 00:07:13,000
+Koneksi putus atau listrik mati
+Jika penyimpanan gagal, jangan ubah keranjang dulu. Coba simpan ulang pada halaman yang sama setelah tersambung.
+
+53
+00:07:13,000 --> 00:07:22,000
+Koneksi putus atau listrik mati
+Jika aplikasi sudah ditutup atau dimuat ulang, cari nota dahulu sebelum membuat transaksi baru.
+
+54
+00:07:22,000 --> 00:07:32,000
+Koneksi putus atau listrik mati
+Saat listrik server mati, aplikasi tidak dapat mencatat transaksi. Data yang sudah tersimpan tetap berada di database.
+
+55
+00:07:32,000 --> 00:07:40,000
+Akhiri penggunaan dengan aman
+Pastikan transaksi terakhir sudah memiliki nota dan barang fisik sudah sesuai.
+
+56
+00:07:40,000 --> 00:07:48,000
+Akhiri penggunaan dengan aman
+Buka Aktivitas untuk memeriksa perubahan yang baru dicatat jika diperlukan.
+
+57
+00:07:48,000 --> 00:07:56,000
+Akhiri penggunaan dengan aman
+Tekan Keluar jika perangkat dipakai bersama. Simpan password untuk diri sendiri.
+

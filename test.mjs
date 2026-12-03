@@ -47,6 +47,11 @@ test('HTTP login, pembatasan API dan idempotensi penjualan',async()=>{
   const state=await(await call('state',null,cookie)).json();assert.equal(state.db.products[0].stock,3);assert.equal(state.db.sales.length,1);
   const afterUpdate=await(await call('updates',null,ownerCookie)).json();assert.ok(afterUpdate.revision>beforeUpdate.revision);
   const ownerState=await(await call('state',null,ownerCookie)).json();assert.equal(ownerState.revision,afterUpdate.revision);assert.equal(ownerState.db.sales[0].id,first.id);assert.equal(ownerState.db.products[0].stock,3);
+  const beforeQuick=await(await call('state',null,ownerCookie)).json();
+  assert.equal((await call('quick-product',{name:'Quick stok',price:12000},cookie)).status,400);
+  const quickA=await call('quick-product',{name:'Quick stok',price:12000},cookie,'quick-stock-retry-0001');const quickB=await call('quick-product',{name:'Quick stok',price:12000},cookie,'quick-stock-retry-0001');assert.equal(quickA.status,200);assert.equal((await quickA.json()).id,(await quickB.json()).id);
+  const afterQuick=await(await call('state',null,ownerCookie)).json();assert.equal(afterQuick.pendingCount,beforeQuick.pendingCount+1);assert.equal(afterQuick.db.reviewProducts.filter(p=>p.name==='Quick stok').length,1);assert.deepEqual(afterQuick.db.sales,beforeQuick.db.sales);assert.deepEqual(afterQuick.db.products,beforeQuick.db.products);
+  const employeeAfterQuick=await(await call('state',null,cookie)).json();assert.equal(employeeAfterQuick.db.products.some(p=>p.name==='Quick stok'),false);
   await call('logout',{},cookie);assert.equal((await call('state',null,cookie)).status,401);
  }finally{const done=once(child,'exit');child.kill();await done;rmSync(dir,{recursive:true,force:true});}
 });

@@ -76,3 +76,20 @@ test('Produk cepat: penjualan atomik, penolakan, persetujuan dan histori tetap u
   const next=s.transaction(db=>mutate(db,employee,'sale',payload));s.transaction(db=>manage(db,owner,'product-review',{id:next.items[0].productId,decision:'reject'}));assert.equal(s.read().products.at(-1).reviewStatus,'rejected');
  }finally{s.sql.close();}
 });
+
+test('Produk cepat dari stok tidak membuat nota, stok jual, atau omzet sampai disetujui',()=>{
+ const s=openStore(':memory:');try{
+ const before=s.read();const result=s.transaction(db=>mutate(db,employee,'quick-product',{name:'Adaptor baru',price:18000,stock:999,supplierPrice:1,temporary:false}));
+ const p=s.read().products[0];assert.equal(p.id,result.id);assert.equal(p.source,'stock');assert.equal(p.temporary,true);assert.equal(p.stock,0);assert.equal(p.sold,0);assert.equal(p.supplierPrice,undefined);assert.deepEqual(s.read().sales,before.sales);
+ assert.throws(()=>s.transaction(db=>mutate(db,employee,'sale',{customerType:'normal',items:[{id:p.id,qty:1}]})),/tersedia/);
+ assert.throws(()=>s.transaction(db=>manage(db,employee,'product-review',{id:p.id,decision:'approve'})),/owner/);
+ s.transaction(db=>manage(db,owner,'product-review',{id:p.id,decision:'approve',product:{...product,name:p.name,sku:'APPROVED-STOCK',stock:5,price:18000}}));
+ assert.equal(s.read().products[0].temporary,false);assert.equal(s.read().products[0].stock,5);assert.equal(s.read().products[0].sold,0);assert.equal(s.read().sales.length,0);
+ }finally{s.sql.close();}
+});
+test('Validasi produk cepat stok dan penolakan tidak mengubah penjualan',()=>{
+ const s=openStore(':memory:');try{
+ for(const data of [{name:'',price:10},{name:'A',price:0},{name:'A',price:1e308},{name:'x'.repeat(121),price:10}]){const before=s.read();assert.throws(()=>s.transaction(db=>mutate(db,employee,'quick-product',data)));assert.deepEqual(s.read(),before);}
+ const result=s.transaction(db=>mutate(db,employee,'quick-product',{name:'Test',price:1000}));s.transaction(db=>manage(db,owner,'product-review',{id:result.id,decision:'reject'}));assert.equal(s.read().products[0].reviewStatus,'rejected');assert.equal(s.read().sales.length,0);
+ }finally{s.sql.close();}
+});

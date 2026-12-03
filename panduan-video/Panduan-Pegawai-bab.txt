@@ -1,0 +1,23 @@
+VOLTSTORE - PANDUAN PEGAWAI
+Video ilustrasi berteks, tanpa narasi suara. Bukan rekaman layar situs. Semua angka adalah contoh.
+Gunakan layar penuh/mendatar; jeda jika perlu membaca lebih lama.
+
+00:00  01. Mulai menggunakan VoltStore
+00:24  02. Kenali status koneksi
+00:50  03. Empat menu utama
+01:14  04. Absen masuk di toko bertugas
+01:38  05. Lembur, keluar, dan izin
+02:04  06. Jual: tambahkan barang
+02:29  07. Atur keranjang dan harga
+02:55  08. Cash, Transfer, atau QRIS
+03:20  09. Barang belum terdaftar
+03:45  10. Menjual kabel meter atau roll
+04:12  11. Cari dan periksa stok
+04:36  12. Tambah atau kurangi jumlah
+05:01  13. Download stok dan rincian roll
+05:25  14. Cari, baca, dan cetak nota
+05:49  15. Retur pelanggan: mulai dari nota
+06:16  16. Uang kembali atau tukar barang
+06:40  17. Bukti retur dan barang fisik
+07:04  18. Koneksi putus atau listrik mati
+07:32  19. Akhiri penggunaan dengan aman

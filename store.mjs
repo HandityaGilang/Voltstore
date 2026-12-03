@@ -27,7 +27,14 @@ function check(ok,msg){if(!ok)throw Error(msg);}
 function sync(p){if(cable(p))p.stock=round(p.sealedRolls*p.rollLength+p.openedRolls.reduce((a,r)=>a+r.remaining,0));}
 export function mutate(db,user,action,b){
  const owner=user.role==='owner';let detail='',activityLabel='',result={ok:true};
- if(action==='product'){
+ if(action==='quick-product'){
+  check(['owner','employee'].includes(user.role),'Akses tidak diizinkan');
+  check(typeof b.name==='string'&&b.name.trim()&&b.name.length<=120,'Nama produk wajib, maksimal 120 karakter');
+  check(validMoney(b.price,0.01),'Harga jual tidak valid; maksimal Rp1 triliun');
+  let id=Date.now();while(db.products.some(p=>p.id===id))id++;
+  const p={id,sku:'TMP-'+randomUUID(),name:b.name.trim(),cat:'Lainnya',unit:'pcs',price:b.price,stock:0,min:0,sold:0,supplier:'',brand:'',temporary:true,reviewStatus:'pending',source:'stock',createdBy:user.name,createdById:user.id,createdAt:new Date().toISOString()};
+  db.products.push(p);detail=p.name;activityLabel='Produk cepat diajukan dari stok';result={ok:true,id:p.id};
+ }else if(action==='product'){
   check(owner,'Hanya owner dapat menambah atau mengedit produk');
   const old=db.products.find(p=>p.id===b.id);
   check(typeof b.name==='string'&&b.name.trim()&&typeof b.sku==='string'&&b.sku.trim(),'Nama dan SKU wajib');

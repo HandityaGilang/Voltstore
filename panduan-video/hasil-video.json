@@ -1,0 +1,14 @@
+﻿[
+    {
+        "seconds":  476,
+        "chapters":  19,
+        "file":  "D:\\Projek\\Voltstore\\panduan-video\\Panduan-Pegawai.mp4",
+        "role":  "PEGAWAI"
+    },
+    {
+        "seconds":  853,
+        "chapters":  33,
+        "file":  "D:\\Projek\\Voltstore\\panduan-video\\Panduan-Owner.mp4",
+        "role":  "OWNER"
+    }
+]

@@ -1,0 +1,133 @@
+
+1. Mulai menggunakan VoltStore
+Lokasi: Aplikasi / halaman masuk
+- Buka PWA atau app.voltstore.my.id. Gunakan akun pribadi yang diberikan owner.
+- Isi username dan password, lalu tekan Masuk. Jangan meminjam akun orang lain.
+- Centang Tampilkan password jika perlu memeriksa ketikan. Hilangkan centang setelah selesai.
+Catatan: Ilustrasi panduan, bukan rekaman layar. Contoh angka tidak memakai data toko.
+
+2. Kenali status koneksi
+Lokasi: Bagian atas aplikasi
+- Lihat jam server WIB dan status koneksi di bagian atas sebelum bekerja.
+- Jika Belum tersambung, tunggu koneksi pulih. Jam yang tetap bergerak bukan bukti transaksi tersimpan.
+- Di layar HP, tekan Menu untuk menemukan fitur yang tidak terlihat di navigasi bawah.
+Catatan: PWA tetap membutuhkan internet dan komputer server yang menyala.
+
+3. Empat menu utama
+Lokasi: Beranda pegawai
+- Jual untuk transaksi; Stok barang untuk melihat persediaan dan mengubah jumlah.
+- Absensi untuk masuk, izin, lembur, dan keluar. Nota untuk transaksi serta retur pelanggan.
+- Menu juga memuat Retur supplier dan Aktivitas. Penyelesaian supplier dilakukan oleh owner.
+Catatan: Panduan pegawai mencakup seluruh menu yang tersedia untuk akun pegawai.
+
+4. Absen masuk di toko bertugas
+Lokasi: Absensi > Absen masuk
+- Tekan Absen masuk. Pilihan toko muncul dalam pop-up.
+- Pilih Maju Elektrik Rejosari, Langgeng Sari, atau Gebang sesuai lokasi bertugas hari ini.
+- Tekan Simpan absen masuk. Pastikan status, toko, dan jam masuk sudah tercatat.
+Catatan: Pegawai tidak memiliki cabang tetap. Jangan memilih toko hanya berdasarkan absensi kemarin.
+
+5. Lembur, keluar, dan izin
+Lokasi: Absensi
+- Jika bekerja lembur, tekan Mulai lembur sesudah masuk dan sebelum absen keluar.
+- Saat selesai bertugas, tekan Absen keluar. Tombol tersedia hanya setelah absen masuk.
+- Jika tidak masuk, pilih Izin, toko bertugas, dan alasan; lalu Kirim izin. Tidak dapat izin setelah sudah masuk.
+Catatan: Absensi berlaku per tanggal WIB. Shift melewati tengah malam belum didukung.
+
+6. Jual: tambahkan barang
+Lokasi: Jual > Tambah barang
+- Tekan Tambah barang. Cari nama atau SKU, lalu gunakan kategori dan merek untuk mempersempit pilihan.
+- Pilih barang yang tersedia. Barang masuk keranjang; ulangi untuk barang lain.
+- Tekan Selesai. Periksa nama dan satuan setiap barang sebelum lanjut.
+Catatan: Stok semua toko digabung; pilihan toko hanya digunakan untuk absensi.
+
+7. Atur keranjang dan harga
+Lokasi: Jual > Keranjang / Pembayaran
+- Ubah jumlah atau tekan Hapus pada baris yang salah. Total mengikuti jumlah kali harga.
+- Harga standar mengikuti harga jual stok. Nama pembeli boleh diisi, tetapi tidak wajib.
+- Untuk harga khusus, pilih Input harga manual. Isi nama pembeli dan harga per satuan setiap barang.
+Catatan: Contoh: 3 lampu x Rp20.000 = Rp60.000. Harga beli supplier hanya untuk owner.
+
+8. Cash, Transfer, atau QRIS
+Lokasi: Jual > Pembayaran
+- Pilih Cash, Transfer, atau QRIS sesuai cara pelanggan membayar.
+- Untuk Transfer atau QRIS, pastikan uang sudah diterima. Pilihan metode hanya mencatat, bukan memproses pembayaran.
+- Periksa nama, barang, harga dan total. Tekan Simpan pembayaran; tunggu nota muncul.
+Catatan: Jangan membuat transaksi kedua ketika masih menunggu hasil penyimpanan.
+
+9. Barang belum terdaftar
+Lokasi: Jual > Tambah barang > Produk cepat
+- Tekan Tidak menemukan barang? lalu Produk cepat. Isi nama barang fisik dan harga per pcs.
+- Tambahkan ke keranjang, lalu atur jumlah. Produk ini masih sementara, bukan stok utama.
+- Selesaikan pembayaran seperti biasa. Nota tercatat dan owner menerima pemberitahuan untuk memeriksa produk.
+Catatan: Jangan memakai produk cepat untuk menghindari pengurangan stok barang yang sebenarnya sudah terdaftar.
+
+10. Menjual kabel meter atau roll
+Lokasi: Stok barang / Jual > kabel
+- Untuk potongan meter, buka roll fisik dan catat Buka 1 roll di detail stok terlebih dahulu.
+- Di keranjang kabel, pilih mode meter dan sumber roll terbuka. Isi panjang yang benar.
+- Untuk roll utuh, pilih mode roll dan jumlah bulat. Periksa harga serta satuannya sebelum membayar.
+Catatan: Contoh: roll 100 m dijual 20 m menyisakan 80 m pada roll yang dipilih.
+
+11. Cari dan periksa stok
+Lokasi: Stok barang
+- Cari nama, SKU, atau supplier. Gunakan kategori dan merek; pindah halaman jika diperlukan.
+- Tekan barang untuk melihat jumlah, harga jual, supplier, merek, dan batas minimum.
+- Status Stok menipis membantu menentukan barang yang perlu diperiksa. Cocokkan dengan jumlah fisik.
+Catatan: Pegawai tidak dapat menambah produk utama atau melihat harga beli supplier.
+
+12. Tambah atau kurangi jumlah
+Lokasi: Stok barang > detail
+- Pilih Tambah stok jika ada barang masuk, atau Kurangi stok untuk koreksi jumlah keluar.
+- Isi jumlah perubahan, bukan jumlah stok akhir. Periksa nama barang dan satuannya.
+- Tekan Simpan penyesuaian. Aktivitas mencatat siapa yang mengubah dan waktunya.
+Catatan: Penjualan mengurangi stok otomatis. Jangan mengurangi lagi untuk transaksi yang sama.
+
+13. Download stok dan rincian roll
+Lokasi: Stok barang > Download CSV / Kelola
+- Unduh stok CSV untuk daftar barang, jumlah, harga jual, supplier, dan merek.
+- Untuk kabel, unduh rincian gulungan agar sisa meter tiap roll dapat diperiksa.
+- Jika kolom Excel menyatu, gunakan impor Text/CSV, UTF-8 dan pemisah koma.
+Catatan: Download hanya menyalin laporan; tidak mengubah jumlah stok.
+
+14. Cari, baca, dan cetak nota
+Lokasi: Nota > cari transaksi
+- Cari nomor nota, nama pembeli, atau tanggal. Tekan nota yang sesuai.
+- Periksa petugas, barang, jumlah, harga, total, serta metode pembayaran.
+- Tekan Cetak / Simpan PDF. Pilih printer atau simpan PDF pada dialog perangkat.
+Catatan: Nomor nota unik. Perubahan nama atau harga produk tidak mengubah nota lama.
+
+15. Retur pelanggan: mulai dari nota
+Lokasi: Nota > Retur barang
+- Buka nota asal lalu Retur barang. Isi jumlah yang kembali; barang lain biarkan nol.
+- Pilih kondisi barang dan isi alasan. Jumlah tidak boleh melebihi sisa yang dapat diretur.
+- Pilih Uang kembali atau Tukar barang, lalu Hitung dan periksa. Baca rincian sebelum konfirmasi akhir.
+Catatan: Semua barang retur dipisahkan untuk supplier. Tidak langsung masuk stok jual.
+
+16. Uang kembali atau tukar barang
+Lokasi: Retur > ringkasan konfirmasi
+- Uang kembali dihitung dari harga pada nota lama, bukan harga produk saat ini.
+- Tukar barang: pilih barang pengganti dan jumlah. Pengganti memakai harga standar; stoknya berkurang.
+- Selisih positif ditagih kepada pembeli; selisih negatif dikembalikan. Konfirmasikan sesuai ringkasan.
+Catatan: Contoh: barang lama Rp20.000 ditukar barang Rp30.000: pembeli menambah Rp10.000.
+
+17. Bukti retur dan barang fisik
+Lokasi: Nota / Retur supplier
+- Buka Riwayat retur pada nota untuk melihat bukti dan rincian pengembalian.
+- Pisahkan barang fisik dari stok jual. Kelompokkan dengan nota dan supplier yang sesuai.
+- Di Retur supplier, buka kelompok supplier untuk melihat catatan Menunggu atau Sudah ditindaklanjuti.
+Catatan: Supplier mengikuti catatan asal. Jika kosong, barang masuk kelompok Belum ditentukan.
+
+18. Koneksi putus atau listrik mati
+Lokasi: Saat menyimpan / membuka kembali
+- Jika penyimpanan gagal, jangan ubah keranjang dulu. Coba simpan ulang pada halaman yang sama setelah tersambung.
+- Jika aplikasi sudah ditutup atau dimuat ulang, cari nota dahulu sebelum membuat transaksi baru.
+- Saat listrik server mati, aplikasi tidak dapat mencatat transaksi. Data yang sudah tersimpan tetap berada di database.
+Catatan: Jangan menganggap keranjang sebagai transaksi tersimpan. Backup tetap diperlukan.
+
+19. Akhiri penggunaan dengan aman
+Lokasi: Bagian atas > Keluar
+- Pastikan transaksi terakhir sudah memiliki nota dan barang fisik sudah sesuai.
+- Buka Aktivitas untuk memeriksa perubahan yang baru dicatat jika diperlukan.
+- Tekan Keluar jika perangkat dipakai bersama. Simpan password untuk diri sendiri.
+Catatan: Anda dapat menjeda video dan mengulang bab melalui daftar waktu pendamping.

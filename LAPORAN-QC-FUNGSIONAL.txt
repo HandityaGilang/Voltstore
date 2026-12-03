@@ -1,0 +1,76 @@
+LAPORAN QC FUNGSIONAL MJE — 2 DESEMBER 2026
+Folder aplikasi: D:\Projek\Voltstore
+
+KESIMPULAN
+34/34 tes regresi lulus; 17/17 skenario audit lulus; 0 gagal.
+Ini hasil cakupan pengujian yang dijalankan, bukan klaim setiap tombol/perangkat sudah diuji.
+Pengujian menggunakan database sementara dan preview lokal, bukan database toko produksi.
+Koneksi internet, Cloudflare, mati listrik dan konfigurasi PC server tidak menjadi syarat kelulusan pada cakupan ini, sesuai permintaan pengguna.
+
+PENGUJIAN OTOMATIS
+Perintah: npm.cmd test
+Hasil: tests 34, pass 34, fail 0, skipped 0.
+- Login, hash password, username unik dan pembatasan hak owner/pegawai.
+- Stok bersama, penambahan/pengurangan stok, kabel roll dan meter, transaksi gagal tidak mengubah data.
+- Produk/kategori, harga supplier tidak bocor ke pegawai, nama pembeli opsional dan harga manual.
+- Metode Cash/Transfer/QRIS; nilai tidak valid ditolak.
+- Produk cepat dari penjualan dan dari stok tanpa nota; persetujuan/penolakan owner menjaga histori.
+- CSV ekspor/import, SKU baru, stok akhir, file invalid ditolak utuh, formula CSV dinetralkan.
+- Retur harga nota asli, batas jumlah kumulatif, tukar barang dan selisih, barang retur tidak masuk stok jual.
+- Supplier mengikuti nota asal; potongan pembelian bukan omzet/kas; penggunaan parsial dan batas saldo.
+- Penggantian supplier hanya sekali; produk archived/sementara ditolak tanpa menutup laporan.
+- Penghapusan nota mempengaruhi laporan, tidak mengurangi retur dua kali, riwayat tetap tersedia.
+- Dashboard lintas periode, tanggal WIB, retur minggu berikutnya, nilai bersih negatif dan forecast bersih.
+- Nomor nota unik setelah arsip/rollback/database dibuka ulang.
+- Absensi masuk/izin eksklusif, keluar setelah masuk, laporan harian dan CSV.
+- Pemberitahuan selesai/hapus tidak menghapus transaksi; suara hanya notifikasi baru.
+- Sinkronisasi perubahan dan perlindungan formulir; batas nilai uang dan rollback utuh.
+
+AUDIT INTEGRASI
+Perintah: node qc-audit.mjs
+Bukti terperinci: QC-HASIL.json (2026-12-02T15:30:13.651Z).
+17 LULUS, 0 GAGAL. Status tiap skenario diperiksa dari output, bukan hanya exit code.
+Q01 stok 10 -> jual 3 (60000) -> stok 7 -> retur 1 (20000) -> stok tetap 7, bersih 40000 -> potongan supplier 15000 -> dipakai 10000 -> sisa 5000.
+Q02 penggantian barang supplier menambah stok hanya satu kali.
+Q03 nota lama tetap setelah perubahan nama/harga produk.
+Q04 input jumlah/harga invalid ditolak.
+Q05 CSV duplikat/kolom salah/quote rusak ditolak atomik.
+Q06 nilai ekstrem tidak merusak total.
+Q07 penggantian ke produk dihapus ditolak.
+Q08 produk diretur penuh tidak masuk ranking bersih.
+Q09 login salah/dua role/logout.
+Q10 seluruh aksi owner ditolak untuk pegawai.
+Q11 harga beli/hash tidak bocor ke pegawai/CSV.
+Q12 dua transaksi stok terakhir: hanya satu berhasil.
+Q13 retry retur tidak menggandakan data, revisi berubah.
+Q14 selesai/hapus pemberitahuan menjaga transaksi.
+Q15 backup terbuka dan data sama.
+Q16 restart mempertahankan data.
+Q17 500 produk/1000 transaksi dan grafik 365 hari.
+Q15/Q16 serta pemeriksaan pemulihan lokal tetap dijalankan karena bagian paket audit; ini bukan tes mati listrik atau koneksi produksi.
+
+BUKTI INTERAKSI PREVIEW MOBILE YANG SELESAI
+Lebar preview 390px, akun contoh pegawai dan owner.
+1. Pegawai mengajukan QC Stok Tanpa Nota, harga 12500 dari menu stok. Berhasil, menunggu owner, belum masuk stok jual.
+2. Cari SKU LMP-001, filter kategori Lampu dan merek Broco. Produk yang dipilih sesuai.
+3. Tambah stok lampu dari 22 menjadi 24. Detail pegawai tidak menampilkan harga supplier atau aksi tambah produk utama.
+4. Penjualan QRIS VS-000027, 1 lampu x 32000, pembeli QC Browser. Nota terbuka setelah simpan.
+5. Retur rusak RET-000004 dari VS-000027: nilai 32000, tanpa barang pengganti; bukti retur terbuka, stok lampu tetap 23 dan tidak bertambah akibat retur.
+6. Ubah jumlah dengan pengetikan menjadi 2; total standar 64000. Harga manual 30000, pembeli QC Manual, Transfer: VS-000028 berisi 2 pcs, total 60000.
+7. Absensi: sebelum masuk hanya Absen masuk/Izin; pilih Cabang 3 - Gebang; masuk 22.27.21, lembur 22.27.34, keluar 22.27.42; status Selesai bertugas dan hari Rabu tampil.
+8. Owner melihat kedua nota baru. Ringkasan: kotor 2248000 - retur 187000 = bersih 2061000; 28 transaksi.
+9. Bantuan Penjualan bersih menjelaskan bukan laba/saldo kas; pilih 14 hari dan kotak Nilai retur mengganti grafik menjadi Grafik Nilai retur, 14 hari terakhir.
+10. Owner melihat pengajuan QC Stok Tanpa Nota dengan keterangan dari stok/tanpa penjualan; menyetujui SKU QC-STOK-001, supplier Supplier QC, harga beli 9000, stok fisik 10. Daftar stok menjadi 51 produk dan barang tersebut tampil 10 pcs harga 12500; badge pemberitahuan turun 3 menjadi 2.
+
+TEMUAN DAN BATAS PENGUJIAN
+- Pengisian jumlah awal melalui metode fill alat uji tidak memicu perubahan seperti pengetikan pengguna. Uji ulang menggunakan tombol keyboard/pengetikan memperbarui jumlah dan total dengan benar. Tidak dilakukan perubahan kode atas dugaan tersebut.
+- Tidak ditemukan kegagalan fungsi baru pada tes otomatis yang dijalankan.
+- Akses pengendalian browser berhenti tersedia ketika melanjutkan sesi. Karena itu UI tindak lanjut supplier/pemakaian potongan, konfirmasi hapus nota, dialog import/download CSV, izin, pembuatan akun dan seluruh variasi menu belum diuji langsung sampai selesai. Logika fitur tersebut lulus tes otomatis, tetapi kelulusan otomatis tidak disamakan dengan kelulusan klik UI.
+- Instalasi PWA pada Android fisik, keyboard Android, cetak printer, hasil PDF, animasi/performa visual serta suara yang benar-benar terdengar belum diverifikasi pada sesi ini.
+- Laporan checklist lama LAPORAN-QC-VOLTSTORE.txt tetap merupakan snapshot audit sebelumnya (69 lulus/39 belum lengkap). Laporan ini menambahkan hasil baru, tidak mengubah butir yang belum diuji menjadi lulus.
+
+STATUS AKHIR
+Cakupan otomatis fungsi aplikasi: LULUS.
+Alur mobile yang disebutkan pada bagian bukti: LULUS.
+Seluruh UI/perangkat: belum dapat dinyatakan semuanya lulus.
+Tidak ada perubahan source tambahan pada lanjutan pengujian ini. Database produksi tidak diubah.

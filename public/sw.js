@@ -1,5 +1,5 @@
 // Only the generic offline page is cached. Never cache authenticated data or writes.
-const CACHE='voltstore-offline-v1';
+const CACHE='voltstore-offline-v2-mje';
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.add('/offline.html'))));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('voltstore-offline-')&&key!==CACHE).map(key=>caches.delete(key))))));
 self.addEventListener('fetch',event=>{
