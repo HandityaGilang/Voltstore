@@ -69,7 +69,7 @@ export function importStock(db,user,b){
   const sku=r.SKU.trim();check(sku&&!seen.has(sku.toLowerCase()),'SKU kosong atau duplikat');seen.add(sku.toLowerCase());
   const numeric=k=>{check(r[k]!==undefined&&r[k].trim()!==''&&Number.isFinite(Number(r[k]))&&Number(r[k])>=0,'Angka tidak valid: '+k);return Number(r[k]);};
   const old=db.products.find(p=>p.sku.toLowerCase()===sku.toLowerCase()),stock=numeric('Stok total');
-  const input={id:old?.id,noSku:r['Pakai SKU']===undefined?old?.noSku:r['Pakai SKU'].trim().toLowerCase()==='tidak',name:r['Nama barang'],sku,cat:r.Kategori,unit:r.Satuan,price:numeric('Harga jual (Rp)'),min:numeric('Batas minimum'),stock,supplier:r.Supplier||'',brand:r.Merek??old?.brand??''};
+  const input={id:old?.id,incomplete:r.Kelengkapan===undefined?old?.incomplete:r.Kelengkapan.trim().toLowerCase()==='belum dilengkapi',noSku:r['Pakai SKU']===undefined?old?.noSku:r['Pakai SKU'].trim().toLowerCase()==='tidak',name:r['Nama barang'],sku,cat:r.Kategori,unit:r.Satuan,price:numeric('Harga jual (Rp)'),min:numeric('Batas minimum'),stock,supplier:r.Supplier||'',brand:r.Merek??old?.brand??''};
   if(input.cat==='Kabel'&&input.unit==='meter'){
    input.rollLength=numeric('Panjang per roll (m)');input.stock=numeric('Roll utuh');check(Number.isInteger(input.stock),'Jumlah roll harus bulat');
    const opened=numeric('Sisa meter terbuka'),count=numeric('Roll terbuka');

@@ -105,3 +105,16 @@ test('Tanpa SKU: kode internal unik, edit stabil, CSV tidak menggandakan, dan bi
   assert.throws(()=>s.transaction(db=>mutate(db,owner,'product',{...product,sku:'',noSku:false})),/SKU/);
  }finally{s.sql.close();}
 });
+
+test('Produk belum lengkap: stok tercatat, jual diblokir, CSV menjaga status, lengkapi membuka penjualan',()=>{
+ const s=openStore(':memory:');try{
+  s.transaction(db=>mutate(db,owner,'product',{...product,incomplete:true,price:0,supplierPrice:0}));
+  let p=s.read().products[0];assert.equal(p.stock,10);
+  for(const customerType of ['normal','reseller'])assert.throws(()=>s.transaction(db=>mutate(db,employee,'sale',{customerType,customer:'QC',items:[{id:p.id,qty:1,price:20000}]})),/belum dilengkapi/);
+  assert.equal(s.read().sales.length,0);assert.equal(s.read().products[0].stock,10);
+  s.transaction(db=>importStock(db,owner,{csv:stockCsv(s.read())}));assert.equal(s.read().products[0].incomplete,true);
+  assert.throws(()=>s.transaction(db=>mutate(db,owner,'product',{...p,incomplete:false})),/harga jual/);
+  s.transaction(db=>mutate(db,owner,'product',{...p,incomplete:false,price:20000}));
+  s.transaction(db=>mutate(db,employee,'sale',{customerType:'normal',items:[{id:p.id,qty:1}]}));assert.equal(s.read().products[0].stock,9);assert.equal(s.read().sales[0].total,20000);
+ }finally{s.sql.close();}
+});

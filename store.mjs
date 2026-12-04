@@ -37,6 +37,8 @@ export function mutate(db,user,action,b){
  }else if(action==='product'){
   check(owner,'Hanya owner dapat menambah atau mengedit produk');
   const old=db.products.find(p=>p.id===b.id);
+  const incomplete=b.incomplete===true||(b.incomplete===undefined&&old?.incomplete===true);
+  if(old?.incomplete&&!incomplete)check(validMoney(b.price,0.01),'Isi harga jual sebelum menandai lengkap');
   const noSku=b.noSku===true||(b.noSku===undefined&&old?.noSku===true);
   b={...b,sku:noSku?(old?.noSku?old.sku:'AUTO-'+randomUUID()):String(b.sku||'').trim()};
   check(typeof b.name==='string'&&b.name.trim()&&b.sku,'Nama dan SKU wajib jika memilih Pakai SKU');
@@ -46,7 +48,7 @@ export function mutate(db,user,action,b){
   let nextId=Date.now();while(db.products.some(p=>p.id===nextId))nextId++;
   const supplier=typeof b.supplier==='string'?b.supplier.trim():(old?.supplier||'');check(supplier.length<=150,'Nama supplier maksimal 150 karakter');
   const supplierPrice=b.supplierPrice??old?.supplierPrice??0,brand=String(b.brand??old?.brand??'').trim();check(validMoney(supplierPrice)&&brand.length<=80,'Harga supplier atau merek tidak valid');
-  const p={id:old?.id||nextId,supplier,supplierPrice,brand,name:b.name.trim(),sku:b.sku.trim(),noSku,cat:b.cat,unit:b.unit,price:b.price,min:b.min,stock:b.stock,rollLength:b.cat==='Kabel'&&b.unit==='meter'?b.rollLength:null,sold:old?.sold||0};
+  const p={id:old?.id||nextId,supplier,supplierPrice,brand,name:b.name.trim(),sku:b.sku.trim(),noSku,incomplete,cat:b.cat,unit:b.unit,price:b.price,min:b.min,stock:b.stock,rollLength:b.cat==='Kabel'&&b.unit==='meter'?b.rollLength:null,sold:old?.sold||0};
   if(!cable(p)&&p.unit!=='meter')check(Number.isInteger(p.stock),'Stok awal harus bulat');
   if(p.cat==='Kabel'&&p.unit==='meter')check(number(p.rollLength,0.001),'Panjang roll tidak valid');
   if(old)check(old.unit===p.unit&&old.cat===p.cat&&old.rollLength===p.rollLength,'Kategori, satuan, dan panjang roll produk lama tidak boleh diubah; buat SKU baru');
@@ -63,7 +65,7 @@ export function mutate(db,user,action,b){
   const payment=b.payment??'cash';check(['cash','transfer','qris'].includes(payment),'Metode pembayaran tidak valid');
   const items=b.items.map(x=>{
    if(x.quick===true){check(typeof x.name==='string'&&x.name.trim()&&x.name.length<=120&&validMoney(x.price,0.01)&&number(x.qty,1)&&Number.isInteger(x.qty)&&validMoney(x.price*x.qty),'Produk cepat: nama, harga, dan jumlah tidak valid');let id=Date.now();while(db.products.some(p=>p.id===id))id++;const p={id,sku:'TMP-'+randomUUID(),name:x.name.trim(),cat:'Lainnya',unit:'pcs',price:x.price,stock:0,min:0,sold:x.qty,supplier:'',brand:'',temporary:true,reviewStatus:'pending',createdBy:user.name,createdAt:new Date().toISOString()};db.products.push(p);return {productId:id,name:p.name,qty:x.qty,unit:'pcs',price:x.price,temporary:true,supplier:''};}
-   const p=db.products.find(p=>p.id===x.id);check(p&&!p.archived&&!p.temporary,'Produk tidak tersedia');check(number(x.qty,0.001),'Jumlah tidak valid');const roll=cable(p)&&x.saleMode==='roll';check(cable(p)||Number.isInteger(x.qty),'Jumlah harus bulat');
+   const p=db.products.find(p=>p.id===x.id);check(p&&!p.archived&&!p.temporary,'Produk tidak tersedia');check(!p.incomplete,'Produk belum dilengkapi; isi harga terlebih dahulu');check(number(x.qty,0.001),'Jumlah tidak valid');const roll=cable(p)&&x.saleMode==='roll';check(cable(p)||Number.isInteger(x.qty),'Jumlah harus bulat');
    const price=reseller?x.price:p.price*(roll?p.rollLength:1);check(validMoney(price,reseller?0.01:0),'Harga tidak valid; maksimal Rp1 triliun');check(validMoney(price*x.qty),'Subtotal tidak valid; maksimal Rp1 triliun');
    if(cable(p)){if(roll){check(Number.isInteger(x.qty)&&x.qty<=p.sealedRolls,'Roll utuh tidak cukup');p.sealedRolls-=x.qty;}else{const r=p.openedRolls.find(r=>r.id===x.sourceRollId);check(r&&x.qty<=r.remaining,'Sisa roll tidak cukup atau roll belum dipilih');r.remaining=round(r.remaining-x.qty);p.openedRolls=p.openedRolls.filter(r=>r.remaining>0);}sync(p);}else{check(x.qty<=p.stock,'Stok tidak cukup');p.stock=round(p.stock-x.qty);}
    p.sold=round(p.sold+x.qty*(roll?p.rollLength:1));return {productId:p.id,name:p.name,supplier:p.supplier||'',qty:x.qty,unit:roll?'roll':p.unit,price,saleMode:roll?'roll':'meter',sourceRollId:x.sourceRollId||null,metersPerRoll:roll?p.rollLength:null};});
