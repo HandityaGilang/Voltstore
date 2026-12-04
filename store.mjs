@@ -37,14 +37,16 @@ export function mutate(db,user,action,b){
  }else if(action==='product'){
   check(owner,'Hanya owner dapat menambah atau mengedit produk');
   const old=db.products.find(p=>p.id===b.id);
-  check(typeof b.name==='string'&&b.name.trim()&&typeof b.sku==='string'&&b.sku.trim(),'Nama dan SKU wajib');
+  const noSku=b.noSku===true||(b.noSku===undefined&&old?.noSku===true);
+  b={...b,sku:noSku?(old?.noSku?old.sku:'AUTO-'+randomUUID()):String(b.sku||'').trim()};
+  check(typeof b.name==='string'&&b.name.trim()&&b.sku,'Nama dan SKU wajib jika memilih Pakai SKU');
   check(!db.products.some(p=>p.id!==b.id&&p.sku.toLowerCase()===b.sku.toLowerCase()),'SKU sudah dipakai');
   check([...['Kabel','Lampu','Aksesori','Proteksi','Instalasi','Lainnya'],...(db.categories||[])].includes(b.cat)&&!(db.deletedCategories||[]).includes(b.cat)&&(['pcs','meter','roll','batang','set'].includes(b.unit)||old?.unit==='dus'&&b.unit==='dus'),'Kategori atau satuan tidak valid');
   check(number(b.min)&&number(b.stock),'Angka tidak valid');check(validMoney(b.price),'Harga tidak valid; maksimal Rp1 triliun');
   let nextId=Date.now();while(db.products.some(p=>p.id===nextId))nextId++;
   const supplier=typeof b.supplier==='string'?b.supplier.trim():(old?.supplier||'');check(supplier.length<=150,'Nama supplier maksimal 150 karakter');
   const supplierPrice=b.supplierPrice??old?.supplierPrice??0,brand=String(b.brand??old?.brand??'').trim();check(validMoney(supplierPrice)&&brand.length<=80,'Harga supplier atau merek tidak valid');
-  const p={id:old?.id||nextId,supplier,supplierPrice,brand,name:b.name.trim(),sku:b.sku.trim(),cat:b.cat,unit:b.unit,price:b.price,min:b.min,stock:b.stock,rollLength:b.cat==='Kabel'&&b.unit==='meter'?b.rollLength:null,sold:old?.sold||0};
+  const p={id:old?.id||nextId,supplier,supplierPrice,brand,name:b.name.trim(),sku:b.sku.trim(),noSku,cat:b.cat,unit:b.unit,price:b.price,min:b.min,stock:b.stock,rollLength:b.cat==='Kabel'&&b.unit==='meter'?b.rollLength:null,sold:old?.sold||0};
   if(!cable(p)&&p.unit!=='meter')check(Number.isInteger(p.stock),'Stok awal harus bulat');
   if(p.cat==='Kabel'&&p.unit==='meter')check(number(p.rollLength,0.001),'Panjang roll tidak valid');
   if(old)check(old.unit===p.unit&&old.cat===p.cat&&old.rollLength===p.rollLength,'Kategori, satuan, dan panjang roll produk lama tidak boleh diubah; buat SKU baru');

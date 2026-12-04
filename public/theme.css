@@ -1,0 +1,69 @@
+.theme-toggle{border:1px solid #cbd8d2;border-radius:10px;padding:8px 12px;min-height:40px;background:#fff;color:#234c3c;cursor:pointer;font:inherit}
+html[data-theme=dark]{color-scheme:dark;background:#101a20}
+html[data-theme=dark] body{--bg:#101a20;--ink:#edf4f2;--muted:#afc2bd;--line:#3a4e50;--blue:#7bdac3;--green:#7bdac3;--navy:#152d2b;background:var(--bg);color:var(--ink)}
+html[data-theme=dark] :is(.sidebar,.topbar,.card,.modal,.stock-row,.picker-product,.productpick,.simple-home-tile,.simple-person,.simple-recent,.simple-supplier,.simple-return-row,.simple-return-note,.simple-settlement,.simple-guide,.simple-disclosure,.simple-attention button,.simple-tool-list,.checkout-section,.payment-choice,.theme-toggle,.role-switch button,.owner-notification-button){background:#1b2b32;color:#edf4f2;border-color:#3a4e50}
+html[data-theme=dark] :is(input,select,textarea,.quantity-stepper,.quantity-stepper input[type=number]){background:#132229;color:#edf4f2;border-color:#516569}
+html[data-theme=dark] :is(.btn,.quantity-button,.category-filters button,.simple-notification-tabs button){background:#263d43;color:#e7f4f0;border-color:#516569}
+html[data-theme=dark] :is(.btn.primary,.payment-choice.selected,.nav button.active,.mobilebar button.active){background:#247866;color:#fff;border-color:#58b49c}
+html[data-theme=dark] .btn.danger{background:#492a31;color:#ffbec5;border-color:#8d5660}
+html[data-theme=dark] :is(.muted,.sub,.statfoot,.statlabel,small,.field label,.simple-home-tile span,.stock-row-name small,.simple-nav-group>small,.nav button,.sidefoot,.sidefoot b){color:#afc2bd}
+html[data-theme=dark] :is(.pagehead,.employee-name,.total,.card h3,.statvalue,.stock-count,.stock-row-qty){color:#edf4f2}
+html[data-theme=dark] :is(.notice,.badge.green){background:#214a3b;color:#bcf4d0}
+html[data-theme=dark] :is(.badge.orange,.simple-demo-label){background:#4b3d24;color:#ffe0a3}
+html[data-theme=dark] :is(.form-error,.low-stock){color:#ffafb8}
+html[data-theme=dark] :is(th,thead,.simple-receipt-row,.cartline,fieldset){background:transparent;color:inherit;border-color:#3a4e50}
+html[data-theme=dark] :is(td,tr){border-color:#3a4e50}
+html[data-theme=dark] .modalbg{background:#050b10bb}
+html[data-theme=dark] .mobilebar{background:#183b34;border-color:#3a4e50}
+html[data-theme=dark] .mobilebar button{color:#d8e8e3}
+html[data-theme=dark] .quantity-stepper .quantity-button:disabled{background:#263139;color:#7b8d88}
+html[data-theme=dark] .quantity-stepper .quantity-button:active{background:#356451}
+html[data-theme=dark] .track{background:#34484c}
+html[data-theme=dark] .dashboard-chart svg text{fill:#c9dcd5}
+html[data-theme=dark] :is(.btn:hover,.stock-row:hover,.picker-product:hover,.simple-home-tile:hover){background:#304a4e}
+html[data-theme=dark] input::placeholder{color:#93aaa4}
+@media(max-width:600px){.simple-ui .topright{flex-wrap:wrap}.theme-toggle{font-size:12px;padding:7px 9px}}
+@media print{html[data-theme=dark],html[data-theme=dark] body,html[data-theme=dark] .modal{background:white!important;color:black!important;color-scheme:light}html[data-theme=dark] :is(td,th,tr,.total,.muted,small){color:black!important}.theme-toggle{display:none!important}}
+/* Compact icon control; 44px touch target is retained on mobile. */
+html body .theme-toggle,html .simple-ui .role-switch .theme-toggle{display:inline-grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;flex:0 0 40px;border-radius:50%;padding:0;line-height:1;vertical-align:middle;transition:background .18s,transform .18s}
+.theme-toggle img{display:block;width:24px;height:24px;pointer-events:none}
+.theme-toggle:active{transform:scale(.93)}
+.theme-toggle:focus-visible{outline:3px solid #58b49c;outline-offset:3px}
+@media(pointer:coarse){html body .theme-toggle,html .simple-ui .role-switch .theme-toggle{width:44px;height:44px;min-width:44px;min-height:44px;flex-basis:44px}}
+@media(prefers-reduced-motion:reduce){html body .theme-toggle{transition:none}}
+@media print{html body .theme-toggle,html .simple-ui .role-switch .theme-toggle{display:none!important}}
+/* Header actions stay circular and on one row, including narrow phones. */
+html .simple-ui .topright,html .simple-ui .role-switch{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;width:auto;flex:0 0 auto}
+html .simple-ui .topbar{column-gap:8px}
+html .simple-ui .topbar>div:first-child{min-width:0;flex:1 1 80px}
+html .simple-ui .role-switch>button,html .simple-ui .owner-notification-button,html body .theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-width:36px;max-width:36px;min-height:36px;max-height:36px;flex:0 0 36px;border-radius:50%;padding:0;margin:0;line-height:1}
+html .simple-ui .owner-notification-button .theme-illustration{width:25px;height:25px}
+html .simple-ui .theme-toggle img{width:21px;height:21px}
+html .simple-ui .role-switch>button svg{display:block;flex-shrink:0}
+
+/* Dark surfaces and explicit text roles override light component colours. */
+@media screen{
+ html[data-theme="dark"] body.simple-ui{--bg:#101a20;--ink:#edf4f2;--muted:#b6c9c3;--line:#40565b;--blue:#8ce3cb;--green:#8ce3cb}
+ html[data-theme="dark"] body.simple-ui :is(.card,.stats .card,.metric-card,.modal,.stock-list,.stock-row,.picker-product,.simple-home-tile,.simple-menu-list button,.simple-receipt,.simple-supplier,.payment-choice){background:#1b2b32;color:#edf4f2;border-color:#40565b}
+ html[data-theme="dark"] body.simple-ui :is(.metric-card.selected,.payment-choice.selected,.simple-menu-list button.active,.nav button.active,.mobilebar button.active){background:#234a43;color:#dcfff3;border-color:#73c5ac}
+ html[data-theme="dark"] body.simple-ui :is(.metric-select,.metric-select .statvalue,.total strong,.picker-product strong,.attendance-clock,.attendance-store,.simple-empty h3,.simple-receipt strong,.stock-row-name b,.stock-row-qty b,.simple-home-tile b,.simple-menu-list button,.card h3,fieldset legend){color:#edf4f2}
+ html[data-theme="dark"] body.simple-ui :is(.metric-select .statlabel,.metric-select .statfoot,.modal>p,.field label,.simple-footnote,.simple-home-tile span,.simple-home-tile:first-child span,.simple-history time,.simple-receipt small,.stock-row-name small,.sidefoot b,.simple-guide,.simple-return-note,.simple-settlement){color:#b6c9c3}
+ html[data-theme="dark"] body.simple-ui :is(.field input,.field select,.field textarea,.search,select,.quantity-stepper input[type=number]){background:#132229;color:#edf4f2;border-color:#60777b}
+ html[data-theme="dark"] body.simple-ui input::placeholder,html[data-theme="dark"] body.simple-ui textarea::placeholder{color:#a3bab3;opacity:1}
+ html[data-theme="dark"] body.simple-ui :is(.metric-help,.metric-help-inline,.chart-detail summary,.attendance-times,.simple-settlement,.simple-guide,.simple-receipt-icon,.simple-avatar,.simple-empty>span,.simple-supplier-icon){background:#293f46;color:#d4e8e1;border-color:#526c70}
+ html[data-theme="dark"] body.simple-ui :is(.table th,thead){background:#253a42;color:#d4e8e1;border-color:#40565b}
+ html[data-theme="dark"] body.simple-ui :is(.table td,.cartline,.product-editor fieldset){color:#edf4f2;border-color:#40565b}
+ html[data-theme="dark"] body.simple-ui :is(.metric-select:hover,.simple-receipt:hover,.stock-row:hover,.picker-product:hover,.simple-menu-list button:hover,.nav button:hover){background:#304a4e;color:#fff}
+ html[data-theme="dark"] body.simple-ui :is(.mobilebar,.employee-mode .mobilebar){background:#172a30;border-color:#40565b}
+ html[data-theme="dark"] body.simple-ui .mobilebar button{color:#c2d5cf}
+ html[data-theme="dark"] body.simple-ui .mobilebar button.active{background:#234a43;color:#dcfff3}
+ html[data-theme="dark"] body.simple-ui :is(.badge.orange,.stock-row .low-stock){color:#ffdc96}
+ html[data-theme="dark"] body.simple-ui .badge.orange{background:#4b3d24}
+ html[data-theme="dark"] body.simple-ui .badge.green{background:#214a3b;color:#bcf4d0}
+ html[data-theme="dark"] body.simple-ui :is(.form-error,.btn.danger){color:#ffbec5}
+ html[data-theme="dark"] body.simple-ui :is(.btn.primary,.btn.primary:hover){background:#247866;color:#fff;border-color:#73c5ac}
+ html[data-theme="dark"] body.simple-ui :is(.btn:disabled,button:disabled){opacity:1;color:#9cafaa;background:#28373d;border-color:#40565b}
+ html[data-theme="dark"] body.simple-ui .dashboard-chart svg text{fill:#d4e8e1}
+ html[data-theme="dark"] body.simple-ui :is(.server-presence,.server-presence b){color:#c2d5cf}
+ html[data-theme="dark"] body.simple-ui .quantity-stepper .quantity-button{background:#294c41;color:#dcfff3}
+}

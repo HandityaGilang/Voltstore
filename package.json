@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.mjs",
     "setup": "node admin.mjs",
-    "test": "node --test test.mjs operations.test.mjs returns.test.mjs management.test.mjs changes.test.mjs",
+    "test": "node --test test.mjs operations.test.mjs returns.test.mjs management.test.mjs changes.test.mjs money-input.test.mjs",
     "backup": "node backup.mjs",
     "preview:2": "node preview-dummy-2.mjs",
     "preview:mobile": "node preview-mobile.mjs"

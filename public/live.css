@@ -50,3 +50,16 @@
 .server-presence{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-basis:100%;width:100%;font-size:11px;color:#687c76;padding-top:8px;border-top:1px solid #e3ebe7}.server-presence b{font-variant-numeric:tabular-nums;font-weight:600;margin-left:5px;color:#34594d}#serverConnection:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#c05f55}#serverConnection[data-connected="true"]:before{background:#30a06f}#serverConnection[data-connected="false"]{color:#ad514b}
 
 .mje-wordmark{display:block;width:180px;height:72px;object-fit:cover;border-radius:12px;max-width:100%}.mje-login-logo{margin:0 auto 16px}.mje-receipt-logo{width:140px;height:56px;margin:0 auto 8px}@media print{.mje-receipt-logo{width:110px;height:44px}}
+
+/* Touch-friendly quantity input: minus | editable number | plus. */
+.quantity-stepper{display:inline-flex;align-items:stretch;max-width:100%;min-width:0;border:1px solid #cbd8d2;border-radius:12px;overflow:hidden;background:#fff;vertical-align:middle}
+.quantity-stepper .quantity-button{flex:0 0 44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:#e8f5ee;color:#12543c;font-size:24px;font-weight:700;touch-action:manipulation;cursor:pointer;transition:background .15s,transform .15s}
+.quantity-stepper .quantity-button:active{background:#c9e9d7;transform:scale(.94)}
+.quantity-stepper .quantity-button:disabled{background:#f0f3f1;color:#9aa8a0;cursor:default}
+.quantity-stepper input[type=number]{appearance:textfield;-moz-appearance:textfield;width:76px!important;min-width:0;min-height:44px;margin:0!important;padding:8px 4px!important;border:0!important;border-radius:0!important;text-align:center;font-size:16px;flex:1 1 76px;background:#fff}
+.quantity-stepper input::-webkit-inner-spin-button,.quantity-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.quantity-stepper:focus-within{outline:2px solid #23845c;outline-offset:2px}
+.field>.quantity-stepper{display:flex;width:100%}
+.simple-ui .cartline{flex-wrap:wrap;gap:12px}
+.simple-ui .cartline>div:last-child{max-width:100%;flex-wrap:wrap;align-items:center!important}
+@media(prefers-reduced-motion:reduce){.quantity-stepper .quantity-button{transition:none}}

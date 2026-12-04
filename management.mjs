@@ -69,14 +69,14 @@ export function importStock(db,user,b){
   const sku=r.SKU.trim();check(sku&&!seen.has(sku.toLowerCase()),'SKU kosong atau duplikat');seen.add(sku.toLowerCase());
   const numeric=k=>{check(r[k]!==undefined&&r[k].trim()!==''&&Number.isFinite(Number(r[k]))&&Number(r[k])>=0,'Angka tidak valid: '+k);return Number(r[k]);};
   const old=db.products.find(p=>p.sku.toLowerCase()===sku.toLowerCase()),stock=numeric('Stok total');
-  const input={id:old?.id,name:r['Nama barang'],sku,cat:r.Kategori,unit:r.Satuan,price:numeric('Harga jual (Rp)'),min:numeric('Batas minimum'),stock,supplier:r.Supplier||'',brand:r.Merek??old?.brand??''};
+  const input={id:old?.id,noSku:r['Pakai SKU']===undefined?old?.noSku:r['Pakai SKU'].trim().toLowerCase()==='tidak',name:r['Nama barang'],sku,cat:r.Kategori,unit:r.Satuan,price:numeric('Harga jual (Rp)'),min:numeric('Batas minimum'),stock,supplier:r.Supplier||'',brand:r.Merek??old?.brand??''};
   if(input.cat==='Kabel'&&input.unit==='meter'){
    input.rollLength=numeric('Panjang per roll (m)');input.stock=numeric('Roll utuh');check(Number.isInteger(input.stock),'Jumlah roll harus bulat');
    const opened=numeric('Sisa meter terbuka'),count=numeric('Roll terbuka');
    check(Math.abs(stock-(input.stock*input.rollLength+opened))<0.001,'Total meter kabel tidak sesuai');
    check(old?Math.abs(old.openedRolls.reduce((n,x)=>n+x.remaining,0)-opened)<0.001&&old.openedRolls.length===count:opened===0&&count===0,'Rincian roll terbuka tidak boleh diganti dari CSV ringkas; kelola melalui detail stok');
   }
-  mutate(db,user,'product',input);const p=db.products.find(p=>p.sku===sku);if(cable(p)){p.sealedRolls=input.stock;p.stock=stock;}else p.stock=stock;
+  const csvNoSku=input.noSku;mutate(db,user,'product',{...input,noSku:false});const p=db.products.find(p=>p.sku===sku);p.noSku=csvNoSku===true;if(cable(p)){p.sealedRolls=input.stock;p.stock=stock;}else p.stock=stock;
  }
  db.activities.unshift({action:'stock-import',detail:rows.length+' baris; stok akhir diganti sesuai CSV',by:user.name,branch:'-',time:new Date().toISOString()});return {ok:true,count:rows.length};
 }

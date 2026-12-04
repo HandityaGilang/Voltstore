@@ -57,5 +57,5 @@ export function csv(rows){
 }
 export function stockCsv(db,rolls=false){
  if(rolls)return csv([['SKU','Nama barang','ID gulungan terbuka','Sisa meter'],...db.products.filter(cable).flatMap(p=>p.openedRolls.map(r=>[p.sku,p.name,r.id,r.remaining]))]);
- return csv([['SKU','Nama barang','Supplier','Kategori','Satuan','Stok total','Harga jual (Rp)','Batas minimum','Status','Roll utuh','Panjang per roll (m)','Roll terbuka','Sisa meter terbuka','Merek'],...db.products.map(p=>[p.sku,p.name,p.supplier||'',p.cat,p.unit,p.stock,p.price,p.min,p.stock<=p.min?'Stok rendah':'Aman',cable(p)?p.sealedRolls:'',cable(p)?p.rollLength:'',cable(p)?p.openedRolls.length:'',cable(p)?p.openedRolls.reduce((sum,r)=>sum+r.remaining,0):'',p.brand||''])]);
+ return csv([['SKU','Nama barang','Supplier','Kategori','Satuan','Stok total','Harga jual (Rp)','Batas minimum','Status','Roll utuh','Panjang per roll (m)','Roll terbuka','Sisa meter terbuka','Merek','Pakai SKU'],...db.products.map(p=>[p.sku,p.name,p.supplier||'',p.cat,p.unit,p.stock,p.price,p.min,p.stock<=p.min?'Stok rendah':'Aman',cable(p)?p.sealedRolls:'',cable(p)?p.rollLength:'',cable(p)?p.openedRolls.length:'',cable(p)?p.openedRolls.reduce((sum,r)=>sum+r.remaining,0):'',p.brand||'',p.noSku?'Tidak':'Ya'])]);
 }

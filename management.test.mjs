@@ -93,3 +93,15 @@ test('Validasi produk cepat stok dan penolakan tidak mengubah penjualan',()=>{
  const result=s.transaction(db=>mutate(db,employee,'quick-product',{name:'Test',price:1000}));s.transaction(db=>manage(db,owner,'product-review',{id:result.id,decision:'reject'}));assert.equal(s.read().products[0].reviewStatus,'rejected');assert.equal(s.read().sales.length,0);
  }finally{s.sql.close();}
 });
+
+test('Tanpa SKU: kode internal unik, edit stabil, CSV tidak menggandakan, dan bisa diberi SKU',()=>{
+ const s=openStore(':memory:');try{
+  for(let i=0;i<2;i++)s.transaction(db=>mutate(db,owner,'product',{...product,sku:'',noSku:true}));
+  const [a,b]=s.read().products;assert.notEqual(a.sku,b.sku);assert.equal(a.noSku,true);
+  s.transaction(db=>mutate(db,owner,'product',{...a,name:'Lampu tanpa kode',sku:'',noSku:true}));assert.equal(s.read().products[0].sku,a.sku);
+  s.transaction(db=>importStock(db,owner,{csv:stockCsv(s.read())}));assert.equal(s.read().products.length,2);assert.equal(s.read().products[0].noSku,true);assert.equal(s.read().products[0].sku,a.sku);
+  const target=openStore(':memory:');try{target.transaction(db=>importStock(db,owner,{csv:stockCsv(s.read())}));target.transaction(db=>importStock(db,owner,{csv:stockCsv(target.read())}));assert.equal(target.read().products.length,2);assert.equal(target.read().products[0].noSku,true);}finally{target.sql.close();}
+  s.transaction(db=>mutate(db,owner,'product',{...s.read().products[0],sku:'LAMP-NEW',noSku:false}));assert.equal(s.read().products[0].sku,'LAMP-NEW');assert.equal(s.read().products[0].noSku,false);
+  assert.throws(()=>s.transaction(db=>mutate(db,owner,'product',{...product,sku:'',noSku:false})),/SKU/);
+ }finally{s.sql.close();}
+});
