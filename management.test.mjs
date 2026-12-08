@@ -118,3 +118,23 @@ test('Produk belum lengkap: stok tercatat, jual diblokir, CSV menjaga status, le
   s.transaction(db=>mutate(db,employee,'sale',{customerType:'normal',items:[{id:p.id,qty:1}]}));assert.equal(s.read().products[0].stock,9);assert.equal(s.read().sales[0].total,20000);
  }finally{s.sql.close();}
 });
+
+test('Kategori produk dapat diedit lebih dari satu, filter data dan CSV mempertahankan pilihan',()=>{
+ const s=openStore(':memory:');try{
+  s.transaction(db=>mutate(db,owner,'product',product));let p=s.read().products[0];
+  const sale=s.transaction(db=>mutate(db,employee,'sale',{customerType:'normal',items:[{id:p.id,qty:1}]}));
+  s.transaction(db=>mutate(db,owner,'product',{...p,cat:'Aksesori',categories:['Aksesori','Instalasi']}));p=s.read().products[0];assert.equal(p.cat,'Aksesori');assert.deepEqual(p.categories,['Aksesori','Instalasi']);assert.equal(p.stock,9);assert.deepEqual(s.read().sales[0],sale);
+  assert.throws(()=>s.transaction(db=>manage(db,owner,'category-delete',{name:'Instalasi'})),/digunakan/);
+  assert.throws(()=>s.transaction(db=>mutate(db,owner,'product',{...p,categories:['Tidak ada']})),/Kategori/);
+  s.transaction(db=>importStock(db,owner,{csv:stockCsv(s.read())}));assert.deepEqual(s.read().products[0].categories,['Aksesori','Instalasi']);
+  s.transaction(db=>manage(db,owner,'brand',{name:'BROCO'}));assert.deepEqual(s.read().brands,['BROCO']);assert.throws(()=>s.transaction(db=>manage(db,owner,'brand',{name:'broco'})),/sudah ada/);assert.throws(()=>s.transaction(db=>manage(db,employee,'brand',{name:'X'})),/owner/);
+ }finally{s.sql.close();}
+});
+test('Edit kategori kabel tidak menghapus gulungan; CSV baru tetap mempertahankan mode roll',()=>{
+ const s=openStore(':memory:'),target=openStore(':memory:');try{
+  s.transaction(db=>mutate(db,owner,'product',{...product,sku:'WIRE',cat:'Kabel',unit:'meter',rollLength:100,stock:2}));let p=s.read().products[0];
+  s.transaction(db=>mutate(db,owner,'product',{...p,cat:'Instalasi',categories:['Instalasi','Aksesori']}));p=s.read().products[0];assert.equal(p.stock,200);assert.equal(p.sealedRolls,2);assert.equal(p.rollLength,100);
+  target.transaction(db=>importStock(db,owner,{csv:stockCsv(s.read())}));let copy=target.read().products[0];assert.equal(copy.sealedRolls,2);assert.equal(copy.stock,200);assert.deepEqual(copy.categories,['Instalasi','Aksesori']);
+  target.transaction(db=>mutate(db,employee,'sale',{customerType:'normal',items:[{id:copy.id,qty:1,saleMode:'roll'}]}));assert.equal(target.read().products[0].stock,100);
+ }finally{s.sql.close();target.sql.close();}
+});

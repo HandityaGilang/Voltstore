@@ -18,7 +18,7 @@ export function openStore(file) {
  transaction(()=>{}); // Start recording from today without inventing past inventory.
  return {sql,read,transaction,get revision(){return revision;}};
 }
-export const cable=p=>p.cat==='Kabel'&&p.unit==='meter'&&p.rollLength>0;
+export const cable=p=>p.unit==='meter'&&p.rollLength>0;
 const round=n=>Math.round(n*1000)/1000;
 const number=(n,min=0)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=Number.MAX_SAFE_INTEGER/1000;
 export const MAX_MONEY=1_000_000_000_000;
@@ -43,15 +43,19 @@ export function mutate(db,user,action,b){
   b={...b,sku:noSku?(old?.noSku?old.sku:'AUTO-'+randomUUID()):String(b.sku||'').trim()};
   check(typeof b.name==='string'&&b.name.trim()&&b.sku,'Nama dan SKU wajib jika memilih Pakai SKU');
   check(!db.products.some(p=>p.id!==b.id&&p.sku.toLowerCase()===b.sku.toLowerCase()),'SKU sudah dipakai');
-  check([...['Kabel','Lampu','Aksesori','Proteksi','Instalasi','Lainnya'],...(db.categories||[])].includes(b.cat)&&!(db.deletedCategories||[]).includes(b.cat)&&(['pcs','meter','roll','batang','set'].includes(b.unit)||old?.unit==='dus'&&b.unit==='dus'),'Kategori atau satuan tidak valid');
+  const selected=b.categories===undefined?(old?.categories&&b.cat===old.cat?old.categories:[b.cat]):b.categories;
+  check(Array.isArray(selected)&&selected.length>0&&selected.length<=50&&selected.every(c=>typeof c==='string'),'Pilih minimal satu kategori');
+  const productCategories=[...new Set(selected.map(c=>c.trim()))],allowed=['Kabel','Lampu','Aksesori','Proteksi','Instalasi','Lainnya',...(db.categories||[])];
+  check(productCategories.every(c=>allowed.includes(c)&&!(db.deletedCategories||[]).includes(c))&&(['pcs','meter','roll','batang','set'].includes(b.unit)||old?.unit==='dus'&&b.unit==='dus'),'Kategori atau satuan tidak valid');
+  b={...b,cat:productCategories[0]};
   check(number(b.min)&&number(b.stock),'Angka tidak valid');check(validMoney(b.price),'Harga tidak valid; maksimal Rp1 triliun');
   let nextId=Date.now();while(db.products.some(p=>p.id===nextId))nextId++;
   const supplier=typeof b.supplier==='string'?b.supplier.trim():(old?.supplier||'');check(supplier.length<=150,'Nama supplier maksimal 150 karakter');
   const supplierPrice=b.supplierPrice??old?.supplierPrice??0,brand=String(b.brand??old?.brand??'').trim();check(validMoney(supplierPrice)&&brand.length<=80,'Harga supplier atau merek tidak valid');
-  const p={id:old?.id||nextId,supplier,supplierPrice,brand,name:b.name.trim(),sku:b.sku.trim(),noSku,incomplete,cat:b.cat,unit:b.unit,price:b.price,min:b.min,stock:b.stock,rollLength:b.cat==='Kabel'&&b.unit==='meter'?b.rollLength:null,sold:old?.sold||0};
+  const p={id:old?.id||nextId,supplier,supplierPrice,brand,name:b.name.trim(),sku:b.sku.trim(),noSku,incomplete,cat:b.cat,categories:productCategories,unit:b.unit,price:b.price,min:b.min,stock:b.stock,rollLength:old?old.rollLength:((productCategories.includes('Kabel')||b.rollTracked===true)&&b.unit==='meter'?b.rollLength:null),sold:old?.sold||0};
   if(!cable(p)&&p.unit!=='meter')check(Number.isInteger(p.stock),'Stok awal harus bulat');
-  if(p.cat==='Kabel'&&p.unit==='meter')check(number(p.rollLength,0.001),'Panjang roll tidak valid');
-  if(old)check(old.unit===p.unit&&old.cat===p.cat&&old.rollLength===p.rollLength,'Kategori, satuan, dan panjang roll produk lama tidak boleh diubah; buat SKU baru');
+  if(!old&&productCategories.includes('Kabel')&&p.unit==='meter')check(number(p.rollLength,0.001),'Panjang roll tidak valid');
+  if(old)check(old.unit===p.unit&&(b.rollLength==null||!cable(old)||b.rollLength===old.rollLength),'Satuan dan panjang roll produk lama tidak boleh diubah; buat produk baru');
   if(cable(p)){check(Number.isInteger(b.stock),'Jumlah roll harus bulat');p.sealedRolls=old?.sealedRolls??b.stock;p.openedRolls=old?.openedRolls??[];sync(p);}else if(old)p.stock=old.stock;
   if(old)Object.assign(old,p);else db.products.push(p);detail=p.name;activityLabel=old?'Informasi produk diperbarui':'Produk baru ditambahkan';
  }else if(['stock','open-roll','add-roll','remove-roll'].includes(action)){

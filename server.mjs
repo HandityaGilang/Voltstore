@@ -55,7 +55,7 @@ const server=http.createServer(async(req,res)=>{
   }
   if(req.method==='POST'){
    const action=path.slice(5),b=await body(req);let result;
-   if(['notification','category','supplier-settle','supplier-credit-use','sale-archive','product-delete','category-delete','product-review'].includes(action))return send(res,200,store.transaction(db=>manage(db,u,action,b)));
+   if(['notification','category','brand','supplier-settle','supplier-credit-use','sale-archive','product-delete','category-delete','product-review'].includes(action))return send(res,200,store.transaction(db=>manage(db,u,action,b)));
    if(action==='stock-import')return send(res,200,store.transaction(db=>importStock(db,u,b)));
    if(action==='employees'){if(u.role!=='owner')return send(res,403,{error:'Akses owner diperlukan'});return send(res,201,createEmployee(store,u,b));}
    if(action==='attendance')return send(res,200,store.transaction(db=>recordAttendance(db,u,b)));

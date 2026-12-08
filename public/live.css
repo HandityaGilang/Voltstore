@@ -63,3 +63,4 @@
 .simple-ui .cartline{flex-wrap:wrap;gap:12px}
 .simple-ui .cartline>div:last-child{max-width:100%;flex-wrap:wrap;align-items:center!important}
 @media(prefers-reduced-motion:reduce){.quantity-stepper .quantity-button{transition:none}}
+.product-extra-categories{margin:10px 0;display:grid;gap:6px;max-height:190px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:10px}.product-extra-categories>span{font-size:12px;color:var(--muted)}.product-extra-categories .login-show-password{margin:0;padding:5px 0;min-height:34px}

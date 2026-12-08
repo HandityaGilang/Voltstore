@@ -28,13 +28,15 @@ export function manage(db,user,action,b){
 
   const p=db.products.find(p=>p.id===b.id);check(p&&!p.temporary,'Produk tidak ditemukan');p.archived=true;
  }else if(action==='category-delete'){
-  check(!db.products.some(p=>!p.archived&&!p.temporary&&p.cat===b.name),'Kategori masih digunakan produk aktif');
+  check(!db.products.some(p=>!p.archived&&!p.temporary&&(p.categories||[p.cat]).includes(b.name)),'Kategori masih digunakan produk aktif');
   check(['Kabel','Lampu','Aksesori','Proteksi','Instalasi','Lainnya',...(db.categories||[])].includes(b.name),'Kategori tidak ditemukan');db.deletedCategories??=[];if(!db.deletedCategories.includes(b.name))db.deletedCategories.push(b.name);
  }else if(action==='product-review'){
   const p=db.products.find(p=>p.id===b.id&&p.temporary);check(p,'Produk sementara tidak ditemukan');if(p.reviewStatus!=='pending')return {ok:true};
   check(['approve','reject'].includes(b.decision),'Keputusan tidak valid');
   if(b.decision==='approve'){check(b.product?.unit==='pcs','Produk cepat menggunakan satuan pcs');const originalId=p.id;mutate(db,user,'product',{...b.product,id:null});const newProduct=db.products.at(-1);check(newProduct.id!==originalId,'Produk tidak valid');db.products.pop();Object.assign(p,newProduct,{id:originalId,sold:p.sold,temporary:false,reviewStatus:'approved',reviewedBy:user.name,reviewedAt:new Date().toISOString()});}
   else Object.assign(p,{reviewStatus:'rejected',reviewedBy:user.name,reviewedAt:new Date().toISOString()});
+ }else if(action==='brand'){
+  const name=String(b.name||'').trim();check(name&&name.length<=80,'Nama merek wajib, maksimal 80 karakter');db.brands??=[];check(![...db.brands,...db.products.map(p=>p.brand||'')].some(v=>v.toLowerCase()===name.toLowerCase()),'Merek sudah ada');db.brands.push(name);
  }else if(action==='category'){
   const name=String(b.name||'').trim();check(name&&name.length<=60&&name!=='Semua','Nama kategori tidak valid');
   db.categories??=[];if((db.deletedCategories||[]).includes(name)){db.deletedCategories=db.deletedCategories.filter(c=>c!==name);return {ok:true};}check(!['Kabel','Lampu','Aksesori','Proteksi','Instalasi','Lainnya',...db.categories].some(c=>c.toLowerCase()===name.toLowerCase()),'Kategori sudah ada');db.categories.push(name);
@@ -69,9 +71,9 @@ export function importStock(db,user,b){
   const sku=r.SKU.trim();check(sku&&!seen.has(sku.toLowerCase()),'SKU kosong atau duplikat');seen.add(sku.toLowerCase());
   const numeric=k=>{check(r[k]!==undefined&&r[k].trim()!==''&&Number.isFinite(Number(r[k]))&&Number(r[k])>=0,'Angka tidak valid: '+k);return Number(r[k]);};
   const old=db.products.find(p=>p.sku.toLowerCase()===sku.toLowerCase()),stock=numeric('Stok total');
-  const input={id:old?.id,incomplete:r.Kelengkapan===undefined?old?.incomplete:r.Kelengkapan.trim().toLowerCase()==='belum dilengkapi',noSku:r['Pakai SKU']===undefined?old?.noSku:r['Pakai SKU'].trim().toLowerCase()==='tidak',name:r['Nama barang'],sku,cat:r.Kategori,unit:r.Satuan,price:numeric('Harga jual (Rp)'),min:numeric('Batas minimum'),stock,supplier:r.Supplier||'',brand:r.Merek??old?.brand??''};
-  if(input.cat==='Kabel'&&input.unit==='meter'){
-   input.rollLength=numeric('Panjang per roll (m)');input.stock=numeric('Roll utuh');check(Number.isInteger(input.stock),'Jumlah roll harus bulat');
+  const input={id:old?.id,incomplete:r.Kelengkapan===undefined?old?.incomplete:r.Kelengkapan.trim().toLowerCase()==='belum dilengkapi',noSku:r['Pakai SKU']===undefined?old?.noSku:r['Pakai SKU'].trim().toLowerCase()==='tidak',name:r['Nama barang'],sku,cat:r.Kategori,categories:r['Kategori tambahan']? [r.Kategori,...JSON.parse(r['Kategori tambahan'])]:old?.categories&&r.Kategori===old.cat?old.categories:undefined,unit:r.Satuan,price:numeric('Harga jual (Rp)'),min:numeric('Batas minimum'),stock,supplier:r.Supplier||'',brand:r.Merek??old?.brand??''};
+  if(input.unit==='meter'&&(old?cable(old):Number(r['Panjang per roll (m)'])>0)){
+   input.rollTracked=true;input.rollLength=numeric('Panjang per roll (m)');input.stock=numeric('Roll utuh');check(Number.isInteger(input.stock),'Jumlah roll harus bulat');
    const opened=numeric('Sisa meter terbuka'),count=numeric('Roll terbuka');
    check(Math.abs(stock-(input.stock*input.rollLength+opened))<0.001,'Total meter kabel tidak sesuai');
    check(old?Math.abs(old.openedRolls.reduce((n,x)=>n+x.remaining,0)-opened)<0.001&&old.openedRolls.length===count:opened===0&&count===0,'Rincian roll terbuka tidak boleh diganti dari CSV ringkas; kelola melalui detail stok');
