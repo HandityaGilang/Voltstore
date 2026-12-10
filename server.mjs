@@ -24,6 +24,7 @@ const server=http.createServer(async(req,res)=>{
   if(mobilePreview&&path==='/mobile-preview.html'&&req.method==='GET'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(readFileSync(root+'public/mobile-preview.html'));}
   if(req.method==='GET'&&/^\/assets\/icons\/[a-z-]+\.svg$/.test(path)){try{const svg=readFileSync(root+'public'+path);res.writeHead(200,{'Content-Type':'image/svg+xml'});return res.end(svg);}catch{return send(res,404,{error:'Aset tidak ditemukan'});}}
   if(demoMode&&path==='/demo-login.js'&&req.method==='GET'){res.setHeader('Content-Type','text/javascript; charset=utf-8');return res.end(readFileSync(root+'public/demo-login.js'));}
+  if(req.method==='GET'&&/^\/assets\/products\/(cable|lamp|accessory|protection|installation|other|show-images|hide-images)-v1\.png$/.test(path)){try{const image=readFileSync(root+'public'+path);res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});return res.end(image);}catch{return send(res,404,{error:'Aset tidak ditemukan'});}}
   const pwaFiles={'/theme.js':'text/javascript; charset=utf-8','/theme.css':'text/css; charset=utf-8','/assets/brand/mje-logo-v2.png':'image/png','/assets/pwa/mje-v2-192.png':'image/png','/assets/pwa/mje-v2-512.png':'image/png','/presence.js':'text/javascript; charset=utf-8','/simple.js':'text/javascript; charset=utf-8','/simple.css':'text/css; charset=utf-8','/sync.js':'text/javascript; charset=utf-8','/sounds.js':'text/javascript; charset=utf-8','/activity.js':'text/javascript; charset=utf-8','/assets/sounds/volt-notification-marimba.wav':'audio/wav','/metrics.js':'text/javascript; charset=utf-8','/manifest.webmanifest':'application/manifest+json; charset=utf-8','/sw.js':'text/javascript; charset=utf-8','/pwa.js':'text/javascript; charset=utf-8','/catalog.js':'text/javascript; charset=utf-8','/offline.html':'text/html; charset=utf-8','/assets/pwa/icon-192.png':'image/png','/assets/pwa/icon-512.png':'image/png'};
   if(req.method==='GET'&&Object.hasOwn(pwaFiles,path)){res.setHeader('Content-Type',pwaFiles[path]);if(path==='/sw.js')res.setHeader('Service-Worker-Allowed','/');return res.end(readFileSync(root+'public'+path));}
   if(path==='/health'&&req.method==='GET'){store.sql.prepare('SELECT 1').get();return send(res,200,{ok:true});}
@@ -45,6 +46,7 @@ const server=http.createServer(async(req,res)=>{
   if(path==='/api/employees'&&req.method==='GET'){if(u.role!=='owner')return send(res,403,{error:'Akses owner diperlukan'});return send(res,200,store.sql.prepare("SELECT id,username,name FROM users WHERE role='employee' ORDER BY name").all());}
   if(path==='/api/attendance-report'&&req.method==='GET'){if(u.role!=='owner')return send(res,403,{error:'Akses owner diperlukan'});return send(res,200,attendanceReport(store,url.searchParams.get('date')||dayKey()));}
   if(['/api/stock.csv','/api/rolls.csv','/api/attendance.csv'].includes(path)&&req.method==='GET'){
+   if(u.role!=='owner')return send(res,403,{error:'Download CSV hanya untuk owner'});
    let content,filename;
    if(path==='/api/attendance.csv'){
     if(u.role!=='owner')return send(res,403,{error:'Akses owner diperlukan'});

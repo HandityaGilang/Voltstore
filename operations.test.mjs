@@ -75,7 +75,7 @@ test('HTTP akun, hak akses, absensi, CSV, stok bersama dan backup saat server hi
   const report=await (await call('/api/attendance-report?date='+dayKey(),null,oc)).json();assert.equal(report[0].status,'Hadir');assert(report[0].outTime);
   assert.equal((await call('/api/product',{name:'Lampu',sku:'LED',cat:'Lampu',unit:'pcs',price:25000,stock:8,min:2,supplierPrice:17000,brand:'Contoh'},oc)).status,200);
   const state=await (await call('/api/state',null,oc)).json();assert.equal(state.db.products.length,1);assert.equal(state.db.products[0].supplierPrice,17000);const employeeState=await(await call('/api/state',null,ec)).json();assert.equal(employeeState.db.products[0].supplierPrice,undefined);assert.equal(employeeState.db.products[0].brand,'Contoh');
-  const stock=await call('/api/stock.csv',null,ec);assert.equal(stock.status,200);assert((await stock.text()).includes('Lampu'));
+  assert.equal((await call('/api/stock.csv',null,ec)).status,403);assert.equal((await call('/api/rolls.csv',null,ec)).status,403);assert.equal((await call('/api/rolls.csv',null,oc)).status,200);const stock=await call('/api/stock.csv',null,oc);assert.equal(stock.status,200);assert((await stock.text()).includes('Lampu'));
   assert.equal((await call('/health')).status,200);
   const backup=spawn(process.execPath,['backup.mjs'],{env:{...process.env,DB_PATH:f.file,BACKUP_DIR:join(f.file,'..','copies')},stdio:'pipe'});const [code]=await once(backup,'exit');assert.equal(code,0);
  }finally{const ended=once(child,'exit');child.kill();await ended;f.close();}

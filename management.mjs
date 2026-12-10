@@ -1,3 +1,4 @@
+import {ensureOrigins,addOrigin,reconcileOrigins} from './stock-origins.mjs';
 import {mutate,cable,validMoney} from './store.mjs';
 import {randomUUID} from 'node:crypto';
 const check=(v,m)=>{if(!v)throw Error(m);};
@@ -48,8 +49,8 @@ export function manage(db,user,action,b){
   else{
    const p=db.products.find(p=>p.id===row.productId);check(p,'Produk tidak ditemukan');
    check(!p.archived&&!p.temporary,'Penggantian barang belum dicatat: produk sudah dihapus atau belum disetujui. Produk tujuan harus aktif di stok utama.');
-   if(cable(p)){let remaining=row.qty;while(remaining>0){const length=Math.min(remaining,p.rollLength);p.openedRolls.push({id:'SUP-'+randomUUID(),remaining:length});remaining=Math.round((remaining-length)*1000)/1000;}p.stock=Math.round((p.sealedRolls*p.rollLength+p.openedRolls.reduce((n,r)=>n+r.remaining,0))*1000)/1000;}
-   else p.stock+=row.qty;
+   check(row.unit===p.unit,'Satuan retur berbeda dari satuan produk saat ini; koreksi satuan produk sebelum menerima barang pengganti');ensureOrigins(p);if(cable(p)){let remaining=row.qty;while(remaining>0){const length=Math.min(remaining,p.rollLength);const roll={id:'SUP-'+randomUUID(),remaining:length};p.openedRolls.push(roll);addOrigin(p,length,row.supplier||'',roll.id,'supplier-replacement');remaining=Math.round((remaining-length)*1000)/1000;}p.stock=Math.round((p.sealedRolls*p.rollLength+p.openedRolls.reduce((n,r)=>n+r.remaining,0))*1000)/1000;}
+   else{addOrigin(p,row.qty,row.supplier||'','stock','supplier-replacement');p.stock+=row.qty;}
   }
   row.settlement={type:b.type,amount:b.type==='credit'?b.amount:0,qty:b.type==='goods'?row.qty:0,at:new Date().toISOString(),by:user.name};
  }else throw Error('Tindakan tidak dikenal');
@@ -78,7 +79,7 @@ export function importStock(db,user,b){
    check(Math.abs(stock-(input.stock*input.rollLength+opened))<0.001,'Total meter kabel tidak sesuai');
    check(old?Math.abs(old.openedRolls.reduce((n,x)=>n+x.remaining,0)-opened)<0.001&&old.openedRolls.length===count:opened===0&&count===0,'Rincian roll terbuka tidak boleh diganti dari CSV ringkas; kelola melalui detail stok');
   }
-  const csvNoSku=input.noSku;mutate(db,user,'product',{...input,noSku:false});const p=db.products.find(p=>p.sku===sku);p.noSku=csvNoSku===true;if(cable(p)){p.sealedRolls=input.stock;p.stock=stock;}else p.stock=stock;
+  const csvNoSku=input.noSku;mutate(db,user,'product',{...input,noSku:false});const p=db.products.find(p=>p.sku===sku);p.noSku=csvNoSku===true;if(cable(p)){p.sealedRolls=input.stock;p.stock=stock;}else p.stock=stock;reconcileOrigins(p);
  }
  db.activities.unshift({action:'stock-import',detail:rows.length+' baris; stok akhir diganti sesuai CSV',by:user.name,branch:'-',time:new Date().toISOString()});return {ok:true,count:rows.length};
 }

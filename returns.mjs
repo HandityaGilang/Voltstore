@@ -1,3 +1,4 @@
+import {returnOrigins} from './stock-origins.mjs';
 import {randomUUID} from 'node:crypto';
 import {cable,mutate,nextDocumentId,validMoney} from './store.mjs';
 import {dayKey} from './operations.mjs';
@@ -18,9 +19,11 @@ export function returnSale(db,user,b){
   check(x.condition!=='opened'||(cable(p)&&original.unit==='roll'),'Kondisi terbuka hanya untuk kabel roll');
   const previous=db.returns.filter(r=>r.saleId===sale.id).flatMap(r=>r.items).filter(i=>i.index===x.index).reduce((n,i)=>n+i.qty,0);
   check(round(previous+x.qty)<=original.qty,'Jumlah melebihi sisa yang dapat diretur');
-  const physical=x.qty*(cable(p)&&original.unit==='roll'?original.metersPerRoll||p.rollLength:1);
+  const physicalUnit=original.unit==='roll'&&original.metersPerRoll?'meter':original.unit;
+  const physical=x.qty*(original.unit==='roll'&&original.metersPerRoll?original.metersPerRoll:1);
   // Every customer return is quarantined; only supplier replacement goods can restock.
-  db.damaged.push({id:randomUUID(),productId:p.id,name:original.name,sku:p.sku,supplier:original.supplier??p.supplier??'',qty:physical,unit:p.unit,saleId:sale.id,date:dayKey(),condition:x.condition,returnType:b.type,destination:'supplier'});
+  const allocations=returnOrigins({...original,supplier:original.supplier??p.supplier??''},previous*(original.unit==='roll'&&original.metersPerRoll?original.metersPerRoll:1),physical);
+  for(const allocation of allocations)db.damaged.push({id:randomUUID(),productId:p.id,name:original.name,sku:p.sku,supplier:allocation.supplier,batchId:allocation.batchId,qty:allocation.qty,unit:physicalUnit,saleId:sale.id,date:dayKey(),condition:x.condition,returnType:b.type,destination:'supplier'});
   p.sold=Math.max(0,round((p.sold||0)-physical));
   return {index:x.index,productId:p.id,name:original.name,qty:x.qty,unit:original.unit,price:original.price,metersPerRoll:original.metersPerRoll,condition:x.condition,total:x.qty*original.price};
  });

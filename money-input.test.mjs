@@ -25,7 +25,7 @@ test('Kategori dari editor: simpan dan pilih tanpa reset isian; gagal mempertaha
 test('Script dan handler HTML harga/kategori dapat diparse',()=>{
  const html=readFileSync('public/index.html','utf8');for(const [,js] of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new Script(js);
  const c={cartLineMarkup(){},setCartQty(){},stockDetail(){},openReturn(){},esc:String,categories:['Semua','Lampu'],db:{products:[]},document:{addEventListener(){},getElementById(){return this.root??=( {innerHTML:''});}},isCable(){return false;}};
- runInNewContext(source,c);c.openProductModal();const markup=c.document.root.innerHTML;
+ runInNewContext(source+';productEditorBeforeLayout();',c);const markup=c.document.root.innerHTML;
  assert.match(markup,/Buat kategori/);assert.match(markup,/name="price" type="text"/);assert.match(markup,/name="price"[^>]*value=""/);
  for(const [,handler] of markup.matchAll(/on\w+="([^"]*)"/g))new Script(handler);
 });
