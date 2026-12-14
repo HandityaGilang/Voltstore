@@ -15,3 +15,19 @@ test('Migrasi stok lama memakai supplier sebelum tambahan baru dan rollback atom
 test('Koreksi satuan owner: konfirmasi, jumlah tetap, nota dan retur lama tetap',()=>{const {s,id,run,sell}=fixture();try{const note=sell(1),before=s.read().products[0];assert.throws(()=>s.transaction(db=>mutate(db,owner,'product',{...db.products[0],unit:'set'})),/Konfirmasi/);assert.throws(()=>s.transaction(db=>mutate(db,employee,'product',{...db.products[0],unit:'set',confirmUnitChange:true})),/owner/);s.transaction(db=>mutate(db,owner,'product',{...db.products[0],unit:'set',confirmUnitChange:true}));const p=s.read().products[0];assert.equal(p.unit,'set');assert.equal(p.stock,before.stock);assert.deepEqual(p.stockOrigins,before.stockOrigins);assert.equal(s.read().sales[0].items[0].unit,'pcs');assert.equal(sell(1).items[0].unit,'set');s.transaction(db=>returnSale(db,employee,{saleId:note.id,type:'refund',reason:'Rusak',items:[{index:0,qty:1,condition:'damaged'}]}));const row=s.read().damaged[0];assert.equal(row.unit,'pcs');assert.throws(()=>s.transaction(db=>manage(db,owner,'supplier-settle',{id:row.id,type:'goods'})),/Satuan retur/);}finally{s.sql.close();}});
 test('Koreksi satuan tidak membulatkan stok pecahan dan tidak merusak roll',()=>{const {s,id}=fixture(true);try{assert.throws(()=>s.transaction(db=>mutate(db,owner,'product',{...db.products[0],stock:1,unit:'pcs',confirmUnitChange:true})),/kabel roll/);assert.equal(s.read().products[0].stock,100);}finally{s.sql.close();}const f=fixture();try{f.s.transaction(db=>mutate(db,owner,'product',{...db.products[0],unit:'meter',confirmUnitChange:true}));f.run('stock',{type:'in',qty:0.5});assert.throws(()=>f.s.transaction(db=>mutate(db,owner,'product',{...db.products[0],stock:0,unit:'pcs',confirmUnitChange:true})),/pecahan/);}finally{f.s.sql.close();}});
 test('Produk kosong tanpa transaksi bisa dikoreksi menjadi kabel meteran',()=>{const {s,id,run}=fixture();try{run('stock',{type:'out',qty:5});s.transaction(db=>mutate(db,owner,'product',{...db.products[0],cat:'Kabel',categories:['Kabel'],unit:'meter',rollLength:100,confirmUnitChange:true}));run('add-roll',{supplier:'B'});assert.equal(s.read().products[0].stock,100);run('open-roll',{});assert.equal(s.read().products[0].openedRolls[0].remaining,100);}finally{s.sql.close();}});
+test('Harga jual saat ganti supplier hanya untuk owner dan nota lama tetap',()=>{
+ for(const cable of [false,true]){
+  const {s,id,run,sell}=fixture(cable);
+  try{
+   if(!cable)sell(1);
+   const action=cable?'add-roll':'stock',body={id,type:'in',qty:2,supplier:'B',newSalePrice:1500};
+   const save=b=>s.transaction(db=>mutate(db,owner,action,b));
+   assert.throws(()=>run(action,body),/owner/);
+   assert.throws(()=>save({...body,newSalePrice:0}),/Harga jual/);
+   assert.equal(s.read().products[0].supplier,'A');
+   save(body);
+   assert.equal(s.read().products[0].price,1500);
+   if(!cable){assert.equal(s.read().sales[0].total,1000);assert.equal(sell(1).total,1500);}
+  }finally{s.sql.close();}
+ }
+});

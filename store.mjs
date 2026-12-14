@@ -70,9 +70,14 @@ export function mutate(db,user,action,b){
  }else if(['stock','open-roll','add-roll','remove-roll'].includes(action)){
   const p=db.products.find(p=>p.id===b.id);check(p&&!p.archived&&!p.temporary,'Produk tidak tersedia');
   const incoming=action==='add-roll'||action==='stock'&&b.type==='in';
+  if(b.newSalePrice!==undefined){
+   check(owner&&incoming&&b.supplier!==undefined,'Hanya owner dapat mengganti harga jual saat menambah stok dengan supplier');
+   check(validMoney(b.newSalePrice,0.01),'Harga jual baru tidak valid');
+  }
   const supplier=incoming&&b.supplier!==undefined?b.supplier:p.supplier||'';check(typeof supplier==='string'&&supplier.length<=150&&(!incoming||b.supplier===undefined||supplier.trim()),'Nama supplier wajib, maksimal 150 karakter');ensureOrigins(p);
   if(action==='stock'){check(!cable(p),'Gunakan pengelolaan roll');check(number(b.qty,0.001)&&(p.unit==='meter'||Number.isInteger(b.qty)),'Jumlah tidak valid');check(['in','out'].includes(b.type),'Jenis perubahan tidak valid');const after=round(p.stock+(b.type==='in'?b.qty:-b.qty));check(after>=0,'Stok tidak cukup');detail=`${p.name}: ${p.stock} menjadi ${after} ${p.unit}`;if(b.type==='in'){addOrigin(p,b.qty,supplier.trim());p.supplier=supplier.trim();}else takeOrigins(p,b.qty);p.stock=after;activityLabel=b.type==='in'?'Stok ditambah':'Stok dikurangi';}
   else{check(cable(p),'Bukan produk kabel');if(action==='add-roll'){addOrigin(p,p.rollLength,supplier.trim(),'sealed');p.supplier=supplier.trim();p.sealedRolls++;}else{check(p.sealedRolls>0,'Roll utuh tidak tersedia');const origins=takeOrigins(p,p.rollLength,'sealed');p.sealedRolls--;if(action==='open-roll'){const r={id:randomUUID(),remaining:p.rollLength};p.openedRolls.push(r);for(const origin of origins)addOrigin(p,origin.qty,origin.supplier,r.id,'opened-roll');}}sync(p);detail=p.name;}
+  if(b.newSalePrice!==undefined){detail+=' - Harga jual '+p.price+' menjadi '+b.newSalePrice;p.price=b.newSalePrice;}
  }else if(action==='sale'){
   check(Array.isArray(b.items)&&b.items.length>0&&b.items.length<=100,'Keranjang tidak valid');check(['normal','reseller'].includes(b.customerType),'Jenis pelanggan tidak valid');
   const reseller=b.customerType==='reseller';check(!reseller||(typeof b.customer==='string'&&b.customer.trim()),'Nama pembeli wajib');
