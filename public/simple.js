@@ -1,6 +1,6 @@
 
 /* Main application UI. All writes use the existing API and validators. */
-const simpleLabels={'Dashboard':'Ringkasan','Beranda':'Beranda','Penjualan':'Jual','Stok Barang':'Stok barang','Laporan Penjualan':'Nota','Nota':'Nota','Forecast Produk':'Produk terlaris','Laporan Retur':'Retur supplier','Laporan Absensi':'Absensi tim','Riwayat Aktivitas':'Aktivitas','Pegawai':'Tim toko','Pemberitahuan':'Pemberitahuan','Absensi':'Absensi'};
+const simpleLabels={'Dashboard':'Ringkasan','Beranda':'Beranda','Penjualan':'Jual','Stok Barang':'Stok barang','Laporan Penjualan':'Nota','Nota':'Nota','Forecast Produk':'Forecast penjualan','Laporan Retur':'Retur supplier','Laporan Absensi':'Absensi tim','Riwayat Aktivitas':'Aktivitas','Pegawai':'Tim toko','Pemberitahuan':'Pemberitahuan','Absensi':'Absensi'};
 const simpleOriginal={render,loginView,staffPage,addCategory};
 let simpleMoreMetrics=false,simpleReceiptPage=1,simpleReceiptSummary=false,simpleHistoryPage=1,simpleReturnFilter='all';
 function simpleLabel(name){return simpleLabels[name]||name;}

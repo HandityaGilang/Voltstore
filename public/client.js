@@ -105,11 +105,11 @@ go=function(p){if(page!==p){category='Semua';stockBrand='';searchText='';}page=p
 
 
 
-let forecastDays=30,forecastUnit='Semua';
+let forecastLimit=10,forecastDays=30,forecastUnit='Semua';
 function forecastPage(){
  const start=new Date(serverToday+'T12:00:00Z');start.setUTCDate(start.getUTCDate()-forecastDays+1);const from=start.toISOString().slice(0,10);
- const rows=VoltMetrics.forecast(db,from,serverToday,forecastDays,forecastUnit);
- return head('OWNER','Forecast produk','10 produk terlaris berdasarkan penjualan bersih; retur mengikuti tanggal retur.')+`<div class="toolbar"><label>Periode <select onchange="forecastDays=Number(this.value);render()">${[7,14,30,90].map(n=>`<option value="${n}" ${forecastDays===n?'selected':''}>${n} hari terakhir</option>`).join('')}</select></label><label>Satuan <select onchange="forecastUnit=this.value;render()">${['Semua','pcs','meter','roll','batang','set','dus'].map(u=>`<option ${forecastUnit===u?'selected':''}>${u}</option>`).join('')}</select></label></div><div class="card">${table(['Produk','Terjual bersih','Penjualan bersih','Rata-rata/hari','Stok'],rows.map(({p,qty,revenue,average})=>`<tr><td><b>${esc(p.name)}</b></td><td>${Number(qty.toFixed(2))} ${esc(p.unit)}</td><td>${money(revenue)}</td><td>${average.toFixed(2)} ${esc(p.unit)}</td><td>${p.stock} ${esc(p.unit)}</td></tr>`).join(''))}</div>`;
+ const rows=VoltMetrics.forecast(db,from,serverToday,forecastDays,forecastUnit,forecastLimit||Infinity);
+ return head('OWNER','Forecast penjualan','Urutan berdasarkan nilai penjualan bersih. Retur dihitung pada tanggal retur.')+`<div class="toolbar"><label>Periode <select onchange="forecastDays=Number(this.value);render()">${[1,7,14,30,90].map(n=>`<option value="${n}" ${forecastDays===n?'selected':''}>${n} hari terakhir</option>`).join('')}</select></label><label>Satuan <select onchange="forecastUnit=this.value;render()">${[...new Set(['Semua',...db.products.map(p=>p.unit).filter(Boolean)])].map(u=>`<option ${forecastUnit===u?'selected':''}>${esc(u)}</option>`).join('')}</select></label><label>Tampilkan <select onchange="forecastLimit=Number(this.value);render()"><option value="10">10 terlaris</option><option value="0" ${forecastLimit===0?'selected':''}>Semua terjual</option></select></label></div><div class="card">${table(['Produk','Terjual bersih','Penjualan bersih','Rata-rata/hari','Stok'],rows.map(({p,qty,revenue,average})=>`<tr><td><b>${esc(p.name)}</b></td><td>${Number(qty.toFixed(2))} ${esc(p.unit)}</td><td>${money(revenue)}</td><td>${average.toFixed(2)} ${esc(p.unit)}</td><td>${p.stock} ${esc(p.unit)}</td></tr>`).join(''))}</div>`;
 }
 
 refresh().catch(()=>loginView());

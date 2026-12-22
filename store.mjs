@@ -47,7 +47,7 @@ export function mutate(db,user,action,b){
   const selected=b.categories===undefined?(old?.categories&&b.cat===old.cat?old.categories:[b.cat]):b.categories;
   check(Array.isArray(selected)&&selected.length>0&&selected.length<=50&&selected.every(c=>typeof c==='string'),'Pilih minimal satu kategori');
   const productCategories=[...new Set(selected.map(c=>c.trim()))],allowed=['Kabel','Lampu','Aksesori','Proteksi','Instalasi','Lainnya',...(db.categories||[])];
-  check(productCategories.every(c=>allowed.includes(c)&&!(db.deletedCategories||[]).includes(c))&&(['pcs','meter','roll','batang','set'].includes(b.unit)||old?.unit==='dus'&&b.unit==='dus'),'Kategori atau satuan tidak valid');
+  check(productCategories.every(c=>allowed.includes(c)&&!(db.deletedCategories||[]).includes(c))&&(typeof b.unit==='string'&&/^[a-z][a-z0-9 .-]{0,23}$/.test(b.unit)&&b.unit===b.unit.trim()&&(b.unit!=='dus'||old?.unit==='dus')&&b.unit!=='semua'),'Kategori atau satuan tidak valid');
   b={...b,cat:productCategories[0]};
   check(number(b.min)&&number(b.stock),'Angka tidak valid');check(validMoney(b.price),'Harga tidak valid; maksimal Rp1 triliun');
   let nextId=Date.now();while(db.products.some(p=>p.id===nextId))nextId++;
