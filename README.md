@@ -121,3 +121,11 @@ Penjualan > Tambah produk > Tidak menemukan barang? Produk cepat hanya meminta n
 Persetujuan owner membutuhkan SKU unik, kategori, harga supplier/jual dan sisa stok fisik. Persetujuan mempertahankan ID referensi nota dan tidak mengurangi stok baru dengan penjualan lama. Penolakan hanya menolak masuk katalog, tidak membatalkan omzet atau nota. Produk cepat saat ini memakai pcs dan persetujuan membuat entri katalog baru, belum menggabungkan dengan SKU lain. Retur layak jual sebelum verifikasi tersimpan pada catatan sementara; owner harus menghitungnya dalam sisa stok fisik saat persetujuan.
 
 Perubahan katalog ini membutuhkan restart server Node dan refresh PWA. Database operasional tidak perlu dihapus atau dibuat ulang.
+
+## Tanya MJE
+
+Setelah masuk, tekan ikon percakapan bertanda tanya di kanan bawah. Di menu Jual, cari tombol di bawah pembayaran. Panduan lokal tersedia tanpa API key. Chat baru menghapus konteks percakapan. Pertanyaan tidak menjalankan transaksi.
+
+Untuk Gemini, isi GEMINI_API_KEY pada environment server atau salin .env.example menjadi .env di folder aplikasi pada PC server lalu isi kunci di sana. Jalankan ulang npm.cmd start. File .env tidak ikut Git. Gunakan kunci tersendiri untuk server toko. Model bawaan gemini-3.1-flash-lite dapat diganti melalui GEMINI_MODEL.
+
+POST /api/help memerlukan sesi login, menggunakan peran dari server, dan dibatasi 15 permintaan per menit per sesi. Chat memakai maksimal tiga pasang pesan terakhir. Pertanyaan yang belum dikenali dapat dikirim setelah penyaringan ke Gemini bersama judul topik sebelumnya. Ringkasan menggunakan langkah panduan. Jangan ketik informasi pribadi atau transaksi karena penyaringan teks tidak sempurna. Chat tidak membaca database penjualan untuk menjawab pertanyaan.

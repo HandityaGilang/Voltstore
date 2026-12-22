@@ -50,6 +50,11 @@ test('HTTP login, pembatasan API dan idempotensi penjualan',async()=>{
   const beforeQuick=await(await call('state',null,ownerCookie)).json();
   assert.equal((await call('quick-product',{name:'Quick stok',price:12000},cookie)).status,400);
   const quickA=await call('quick-product',{name:'Quick stok',price:12000},cookie,'quick-stock-retry-0001');const quickB=await call('quick-product',{name:'Quick stok',price:12000},cookie,'quick-stock-retry-0001');assert.equal(quickA.status,200);assert.equal((await quickA.json()).id,(await quickB.json()).id);
+  assert.equal((await call('help',{question:'stok',page:'stock'})).status,401);
+  const reply=await call('help',{question:'Kok tombol impor nggak ada?',role:'owner',page:'stock'},cookie);
+  assert.equal(reply.status,200);
+  const info=await reply.json();assert.match(info.answer,/Hanya Owner/);assert.doesNotMatch(info.answer,/Pilih Owner/);
+  assert.equal(info.source.title,'Impor CSV stok');
   const afterQuick=await(await call('state',null,ownerCookie)).json();assert.equal(afterQuick.pendingCount,beforeQuick.pendingCount+1);assert.equal(afterQuick.db.reviewProducts.filter(p=>p.name==='Quick stok').length,1);assert.deepEqual(afterQuick.db.sales,beforeQuick.db.sales);assert.deepEqual(afterQuick.db.products,beforeQuick.db.products);
   const employeeAfterQuick=await(await call('state',null,cookie)).json();assert.equal(employeeAfterQuick.db.products.some(p=>p.name==='Quick stok'),false);
   await call('logout',{},cookie);assert.equal((await call('state',null,cookie)).status,401);

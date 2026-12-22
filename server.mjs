@@ -7,7 +7,13 @@ import {fileURLToPath} from 'node:url';
 import {randomBytes,createHash} from 'node:crypto';
 import {openStore,verify,mutate} from './store.mjs';
 import {createEmployee,recordAttendance,attendanceReport,dayKey,stockCsv,csv,branches} from './operations.mjs';
+import {help} from './help.mjs';
 const root=fileURLToPath(new URL('.',import.meta.url));
+if(!process.env.GEMINI_API_KEY){
+ try{const config=process.getBuiltinModule('node:util').parseEnv(readFileSync(root+'.env','utf8'));
+ for(const key of ['GEMINI_API_KEY','GEMINI_MODEL'])if(config[key]&&!process.env[key])process.env[key]=config[key];
+ }catch(e){if(e.code!=='ENOENT')console.warn('Konfigurasi bantuan tidak terbaca.');}
+}
 const store=openStore(process.env.DB_PATH||root+'data/voltstore.sqlite');
 const sessions=new Map(),attempts=new Map();
 const demoMode=process.env.VOLTSTORE_DEMO==='1';
@@ -25,7 +31,7 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='GET'&&/^\/assets\/icons\/[a-z-]+\.svg$/.test(path)){try{const svg=readFileSync(root+'public'+path);res.writeHead(200,{'Content-Type':'image/svg+xml'});return res.end(svg);}catch{return send(res,404,{error:'Aset tidak ditemukan'});}}
   if(demoMode&&path==='/demo-login.js'&&req.method==='GET'){res.setHeader('Content-Type','text/javascript; charset=utf-8');return res.end(readFileSync(root+'public/demo-login.js'));}
   if(req.method==='GET'&&/^\/assets\/products\/(cable|lamp|accessory|protection|installation|other|show-images|hide-images)-v1\.png$/.test(path)){try{const image=readFileSync(root+'public'+path);res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});return res.end(image);}catch{return send(res,404,{error:'Aset tidak ditemukan'});}}
-  const pwaFiles={'/theme.js':'text/javascript; charset=utf-8','/theme.css':'text/css; charset=utf-8','/assets/brand/mje-logo-v2.png':'image/png','/assets/pwa/mje-v2-192.png':'image/png','/assets/pwa/mje-v2-512.png':'image/png','/presence.js':'text/javascript; charset=utf-8','/simple.js':'text/javascript; charset=utf-8','/simple.css':'text/css; charset=utf-8','/sync.js':'text/javascript; charset=utf-8','/sounds.js':'text/javascript; charset=utf-8','/activity.js':'text/javascript; charset=utf-8','/assets/sounds/volt-notification-marimba.wav':'audio/wav','/metrics.js':'text/javascript; charset=utf-8','/manifest.webmanifest':'application/manifest+json; charset=utf-8','/sw.js':'text/javascript; charset=utf-8','/pwa.js':'text/javascript; charset=utf-8','/catalog.js':'text/javascript; charset=utf-8','/offline.html':'text/html; charset=utf-8','/assets/pwa/icon-192.png':'image/png','/assets/pwa/icon-512.png':'image/png'};
+  const pwaFiles={'/chat.js':'text/javascript; charset=utf-8','/guides.js':'text/javascript; charset=utf-8','/chat.css':'text/css; charset=utf-8','/theme.js':'text/javascript; charset=utf-8','/theme.css':'text/css; charset=utf-8','/assets/brand/mje-logo-v2.png':'image/png','/assets/pwa/mje-v2-192.png':'image/png','/assets/pwa/mje-v2-512.png':'image/png','/presence.js':'text/javascript; charset=utf-8','/simple.js':'text/javascript; charset=utf-8','/simple.css':'text/css; charset=utf-8','/sync.js':'text/javascript; charset=utf-8','/sounds.js':'text/javascript; charset=utf-8','/activity.js':'text/javascript; charset=utf-8','/assets/sounds/volt-notification-marimba.wav':'audio/wav','/metrics.js':'text/javascript; charset=utf-8','/manifest.webmanifest':'application/manifest+json; charset=utf-8','/sw.js':'text/javascript; charset=utf-8','/pwa.js':'text/javascript; charset=utf-8','/catalog.js':'text/javascript; charset=utf-8','/offline.html':'text/html; charset=utf-8','/assets/pwa/icon-192.png':'image/png','/assets/pwa/icon-512.png':'image/png'};
   if(req.method==='GET'&&Object.hasOwn(pwaFiles,path)){res.setHeader('Content-Type',pwaFiles[path]);if(path==='/sw.js')res.setHeader('Service-Worker-Allowed','/');return res.end(readFileSync(root+'public'+path));}
   if(path==='/health'&&req.method==='GET'){store.sql.prepare('SELECT 1').get();return send(res,200,{ok:true});}
   if(req.method==='GET'&&(path==='/'||path==='/client.js'||path==='/live.css')){res.setHeader('Content-Type',path==='/'?'text/html; charset=utf-8':path==='/live.css'?'text/css; charset=utf-8':'text/javascript; charset=utf-8');const file=readFileSync(root+'public/'+(path==='/'?'index.html':path.slice(1)));res.end(path==='/'?renderAppHtml(file.toString('utf8'),demoMode?process.env.VOLTSTORE_UI:'simple',demoMode):file);return;}
@@ -40,6 +46,11 @@ const server=http.createServer(async(req,res)=>{
   const token=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('session='))?.slice(8)||'';
   const session=sessions.get(tokenHash(token)),u=session&&session.expires>Date.now()?store.sql.prepare('SELECT id,username,name,role FROM users WHERE id=?').get(session.id):null;
   if(!u)return send(res,401,{error:'Silakan login'});
+  if(path==='/api/help'){
+   if(!session.helpLimit||Date.now()>=session.helpLimit.until)session.helpLimit={until:Date.now()+60000,count:0};
+   if(++session.helpLimit.count>15)return send(res,429,{error:'Tunggu sebentar sebelum bertanya lagi.'});
+   return await help(req,res,u.role);
+  }
   if(path==='/api/logout'&&req.method==='POST'){sessions.delete(tokenHash(token));res.setHeader('Set-Cookie','session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');return send(res,200,{ok:true});}
   if(path==='/api/updates'&&req.method==='GET')return send(res,200,{revision:store.revision,serverTime:new Date().toISOString(),today:dayKey(),pendingCount:u.role==='owner'?store.read().products.filter(p=>p.temporary&&p.reviewStatus==='pending'&&!p.notificationDoneAt&&!p.notificationDeletedAt).length:0});
   if(path==='/api/state'&&req.method==='GET'){const db=store.read();db.attendance??=[];if(u.role!=='owner'){db.attendance=db.attendance.filter(a=>a.userId===u.id);}else db.reviewProducts=db.products.filter(p=>p.temporary);db.products=db.products.filter(p=>!p.temporary&&!p.archived);if(u.role!=='owner')db.products.forEach(p=>delete p.supplierPrice);return send(res,200,{user:u,db,today:dayKey(),revision:store.revision,serverTime:new Date().toISOString(),pendingCount:u.role==='owner'?db.reviewProducts.filter(p=>p.reviewStatus==='pending'&&!p.notificationDoneAt&&!p.notificationDeletedAt).length:0});}
